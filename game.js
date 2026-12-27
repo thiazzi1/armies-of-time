@@ -1539,12 +1539,607 @@
     }
   }
 
+  // =========================================================================
+  // SHARED AUTHORITATIVE MATCH ENGINE (Used by both tv.html & index.html)
+  // =========================================================================
+  function unpackState(m) {
+    return {
+      phase: m.phase,
+      biome: m.biome,
+      turn: m.turn,
+      turnLimit: m.turnLimit,
+      active: m.active,
+      cols: m.cols,
+      rows: m.rows,
+      tiles: (m.tiles || []).map(row => row.map(([t, s, owner, cap, bones]) => ({ t, s: s || null, owner, cap, bones: !!bones }))),
+      players: (m.players || []).map(([name, faction, color, kind, away, mp, vp, favour], n) => ({
+        n, name, faction, color,
+        kind: kind || 'bot',
+        bot: kind === 'bot',
+        away: !!away,
+        mp, vp, favour
+      })),
+      units: (m.units || []).map(([id, owner, defId, col, row, hp, maxHp, moved, attacked, paralyzed, boost, deployed]) => ({
+        id, owner, defId, col, row, hp, maxHp,
+        moved: !!moved, attacked: !!attacked, paralyzed: !!paralyzed, boost, deployed: !!deployed
+      }))
+    };
+  }
+
+  function createEngine(cb = {}) {
+    let phase = 'lobby';
+    let nextUnitId = 1;
+    let botTimer = null;
+    const state = {
+      biome: 'temperate',
+      size: 'small',
+      turnLimit: 20,
+      botSpeed: 480,
+      turn: 1,
+      active: 0,
+      cols: 12,
+      rows: 10,
+      tiles: [],
+      players: [],
+      units: []
+    };
+
+    const emitChange = () => cb.onChange && cb.onChange();
+    const emitFx = item => cb.onFx && cb.onFx(item);
+    const emitBanner = text => cb.onBanner && cb.onBanner(text);
+    const emitSound = (freq, dur, type, gain) => cb.onSound && cb.onSound(freq, dur, type, gain);
+
+    const countHumans = () => state.players.filter(p => p.kind !== 'bot').length;
+    const countBots = () => state.players.filter(p => p.kind === 'bot').length;
+    const countPhones = () => state.players.filter(p => p.kind === 'phone').length;
+
+    function reindex() {
+      state.players.forEach((p, i) => { p.n = i; });
+    }
+    function nextFreeColor() {
+      const used = new Set(state.players.map(p => p.color));
+      return RING_ORDER.find(c => !used.has(c)) || RING_ORDER[state.players.length % RING_ORDER.length];
+    }
+    function nextDefaultFaction() {
+      const order = ['america', 'russia', 'china'];
+      return order[state.players.length % 3];
+    }
+    function formatStartLabel() {
+      const h = countHumans(), b = countBots();
+      const parts = [];
+      if (h > 0) parts.push(`${h} Human${h === 1 ? '' : 's'}`);
+      if (b > 0) parts.push(`${b} Bot${b === 1 ? '' : 's'}`);
+      return parts.length ? `Start Match (${parts.join(' + ')})` : 'Add 2+ Players';
+    }
+
+    function addBot(factionOverride, nameOverride) {
+      if (countBots() >= 3 || state.players.length >= 6) return false;
+      const f = factionOverride && FACTIONS[factionOverride] ? factionOverride : nextDefaultFaction();
+      const num = countBots() + 1;
+      state.players.push({
+        n: state.players.length,
+        token: 'bot-' + Math.random().toString(36).slice(2, 8),
+        name: nameOverride || `Bot ${num} (${FACTIONS[f].badge})`,
+        faction: f,
+        color: nextFreeColor(),
+        kind: 'bot',
+        bot: true,
+        away: false,
+        mp: 150, vp: 0, favour: 1
+      });
+      reindex();
+      emitChange();
+      return true;
+    }
+
+    function addLocalHuman(nameOverride, factionOverride) {
+      if (countHumans() >= 3 || state.players.length >= 6) return false;
+      const f = factionOverride && FACTIONS[factionOverride] ? factionOverride : nextDefaultFaction();
+      const num = countHumans() + 1;
+      state.players.push({
+        n: state.players.length,
+        token: 'local-' + Math.random().toString(36).slice(2, 8),
+        name: (nameOverride || `Player ${num}`).slice(0, 12),
+        faction: f,
+        color: nextFreeColor(),
+        kind: 'local',
+        bot: false,
+        away: false,
+        mp: 150, vp: 0, favour: 1
+      });
+      reindex();
+      emitChange();
+      return true;
+    }
+
+    function joinPhone(token, name) {
+      let p = state.players.find(x => x.token === token);
+      if (!p) {
+        if (countHumans() >= 3 || state.players.length >= 6) return -1;
+        p = {
+          n: state.players.length,
+          token,
+          name: String(name || 'Player').slice(0, 12),
+          faction: nextDefaultFaction(),
+          color: nextFreeColor(),
+          kind: 'phone',
+          bot: false,
+          away: false,
+          mp: 150, vp: 0, favour: 1
+        };
+        state.players.push(p);
+        reindex();
+      } else {
+        p.name = String(name || p.name).slice(0, 12);
+        p.away = false;
+      }
+      emitChange();
+      return p.n;
+    }
+
+    function setPhoneAway(n, isAway) {
+      if (!state.players[n]) return;
+      state.players[n].away = !!isAway;
+      emitChange();
+    }
+
+    function removePlayer(idx) {
+      if (idx < 0 || idx >= state.players.length) return false;
+      state.players.splice(idx, 1);
+      reindex();
+      emitChange();
+      return true;
+    }
+
+    function setPlayerConfig(idx, cfg = {}) {
+      const p = state.players[idx];
+      if (!p) return false;
+      if (cfg.faction && FACTIONS[cfg.faction]) p.faction = cfg.faction;
+      if (cfg.color && RING_COLORS[cfg.color]) p.color = cfg.color;
+      if (cfg.name) p.name = String(cfg.name).slice(0, 12);
+      emitChange();
+      return true;
+    }
+
+    function applyPreset(presetId, hostName = 'Player 1') {
+      // Preserve any connected remote phones
+      const phones = state.players.filter(p => p.kind === 'phone');
+      state.players = [...phones];
+      reindex();
+
+      if (presetId === '1p1b') {
+        if (countHumans() === 0) addLocalHuman(hostName, 'america');
+        if (countBots() === 0) addBot('russia', 'Russia Bot');
+      } else if (presetId === '1p2b') {
+        if (countHumans() === 0) addLocalHuman(hostName, 'america');
+        addBot('russia', 'Russia Bot');
+        addBot('china', 'China Bot');
+      } else if (presetId === '2b') {
+        state.players = [];
+        addBot('america', 'USA Bot');
+        addBot('russia', 'Russia Bot');
+      } else if (presetId === '3b') {
+        state.players = [];
+        addBot('america', 'USA Bot');
+        addBot('russia', 'Russia Bot');
+        addBot('china', 'China Bot');
+      }
+      reindex();
+      emitChange();
+    }
+
+    function unitAt(c, r) {
+      return state.units.find(u => u.hp > 0 && u.col === c && u.row === r);
+    }
+
+    function spawnUnit(owner, defId, col, row, fresh = true) {
+      const def = UNITS[defId];
+      const u = {
+        id: nextUnitId++,
+        owner, defId, col, row,
+        hp: def.hp, maxHp: def.hp,
+        moved: fresh, attacked: fresh,
+        paralyzed: false, boost: 0, deployed: false
+      };
+      state.units.push(u);
+      return u;
+    }
+
+    function stopBot() {
+      clearTimeout(botTimer);
+      botTimer = null;
+    }
+
+    function startMatch(opts = {}) {
+      if (state.players.length < 2) return false;
+      stopBot();
+      if (opts.size && MAP_SIZES[opts.size]) state.size = opts.size;
+      if (opts.biome && THEMES[opts.biome]) state.biome = opts.biome;
+      if (opts.turnLimit) state.turnLimit = +opts.turnLimit;
+      if (opts.botSpeed) state.botSpeed = +opts.botSpeed;
+      state.turn = 1;
+      state.active = 0;
+      state.units = [];
+      nextUnitId = 1;
+
+      const map = generateMap(state.size, state.players.length, opts.seed || Date.now());
+      state.cols = map.cols;
+      state.rows = map.rows;
+      state.tiles = map.tiles;
+
+      state.players.forEach((p, i) => {
+        p.mp = 150;
+        p.vp = i * 25;
+        p.favour = 1;
+        const sp = map.spawns[i];
+        const chief = getCoreUnit(p.faction, 'chieftain');
+        spawnUnit(i, chief.id, sp.c, sp.r, false);
+      });
+
+      phase = 'playing';
+      beginTurn(0);
+      return true;
+    }
+
+    function beginTurn(idx) {
+      state.active = idx;
+      const p = state.players[idx];
+      if (!p) return;
+
+      let income = 0;
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const tile = state.tiles[r][c];
+          if (!tile.s || tile.owner !== idx) continue;
+          const base = STRUCTURES[tile.s].mp;
+          const enemyOn = state.units.some(u => u.hp > 0 && u.col === c && u.row === r && u.owner !== idx);
+          income += enemyOn ? Math.floor(base / 2) : base;
+        }
+      }
+      p.mp += income;
+
+      for (const u of [...state.units]) {
+        if (u.hp <= 0 || u.owner !== idx) continue;
+        const def = UNITS[u.defId];
+        u.moved = false;
+        u.attacked = false;
+        u.paralyzed = isEnemyAuraActive(state, idx, u.col, u.row, 'paralyzeAura');
+        if (def.decay && u.hp > 1) u.hp = Math.max(1, u.hp - def.decay);
+        if (u.boost > 0) { u.boost--; u.hp = Math.max(1, u.hp - 1); }
+        if (def.upkeep) {
+          if (p.mp >= def.upkeep) p.mp -= def.upkeep;
+          else u.hp = 0;
+        }
+        const tile = state.tiles[u.row][u.col];
+        if (tile.s === 'V' && tile.owner === idx && u.hp < u.maxHp) {
+          u.hp = Math.min(u.maxHp, u.hp + STRUCTURES.V.heal);
+        }
+      }
+      state.units = state.units.filter(u => u.hp > 0);
+
+      emitBanner(`${p.name}'s Turn (+${income} MP)`);
+      emitChange();
+      scheduleBot();
+    }
+
+    function endTurn() {
+      if (phase !== 'playing') return;
+      stopBot();
+      const idx = state.active;
+      const p = state.players[idx];
+      let vpGain = 0;
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const tile = state.tiles[r][c];
+          if (!tile.s || tile.owner !== idx) continue;
+          const base = STRUCTURES[tile.s].vp;
+          const enemyOn = state.units.some(u => u.hp > 0 && u.col === c && u.row === r && u.owner !== idx);
+          vpGain += enemyOn ? Math.floor(base / 2) : base;
+        }
+      }
+      p.vp += vpGain;
+
+      if (idx + 1 >= state.players.length) {
+        if (state.turn >= state.turnLimit) {
+          phase = 'gameover';
+          const sorted = [...state.players].sort((a, b) => b.vp - a.vp);
+          emitSound(660, 0.25, 'sine', 0.12);
+          emitChange();
+          cb.onGameOver && cb.onGameOver(sorted);
+          return;
+        }
+        state.turn++;
+        beginTurn(0);
+      } else {
+        beginTurn(idx + 1);
+      }
+    }
+
+    function backToLobby() {
+      stopBot();
+      phase = 'lobby';
+      emitChange();
+    }
+
+    function actMove(owner, unitId, tc, tr) {
+      const u = state.units.find(x => x.id === unitId && x.owner === owner && x.hp > 0);
+      if (!u || u.moved || u.paralyzed || owner !== state.active) return false;
+      const reach = getReachableTiles(state, u);
+      if (!reach.has(tc + ',' + tr) || (u.col === tc && u.row === tr)) return false;
+
+      const tile = state.tiles[tr][tc];
+      const def = UNITS[u.defId];
+      u.col = tc; u.row = tr; u.moved = true;
+
+      if (def.titanBurn && tile.t === 'F') { tile.t = 'O'; emitFx({ kind: 'text', c: tc, r: tr, text: 'BURNED', color: '#f97316', dur: 0.9 }); }
+      if (def.titanSmash && tile.t === 'M') { tile.t = 'O'; emitFx({ kind: 'text', c: tc, r: tr, text: 'SMASHED', color: '#f87171', dur: 0.9 }); }
+      if (def.titanPlant && tile.t === 'O' && !tile.s) { tile.t = 'F'; emitFx({ kind: 'text', c: tc, r: tr, text: 'FOREST', color: '#34d399', dur: 0.9 }); }
+
+      emitSound(320, 0.06);
+      emitChange();
+      return true;
+    }
+
+    function actAttack(owner, atkId, defId) {
+      const atk = state.units.find(x => x.id === atkId && x.owner === owner && x.hp > 0);
+      const def = state.units.find(x => x.id === defId && x.hp > 0);
+      if (!atk || !def || owner !== state.active || atk.attacked || atk.paralyzed) return false;
+      if (!canAttack(state, atk, def)) return false;
+
+      const res = computeCombat(state, atk, def);
+      atk.attacked = true; atk.moved = true;
+      emitFx({ kind: 'beam', c0: atk.col, r0: atk.row, c1: def.col, r1: def.row, color: RING_COLORS[state.players[owner].color].mid, dur: 0.35 });
+
+      if (res.convert) {
+        def.owner = owner;
+        atk.hp = 0;
+        emitFx({ kind: 'text', c: def.col, r: def.row, text: 'CONVERTED!', color: '#34d399', dur: 1.0 });
+        emitSound(740, 0.14);
+      } else {
+        def.hp = res.defHpAfter;
+        emitFx({ kind: 'text', c: def.col, r: def.row, text: `-${res.atkDmg}`, color: '#f87171', dur: 0.9 });
+        if (def.hp <= 0) {
+          if (!UNITS[def.defId].plant) {
+            state.tiles[def.row][def.col].bones = true;
+            atk.hp += 1; atk.maxHp += 1;
+          }
+        } else if (res.defDmg > 0) {
+          atk.hp = res.atkHpAfter;
+          emitFx({ kind: 'text', c: atk.col, r: atk.row, text: `-${res.defDmg}`, color: '#fb923c', dur: 0.9 });
+          if (atk.hp <= 0 && !UNITS[atk.defId].plant) state.tiles[atk.row][atk.col].bones = true;
+        }
+        emitSound(190, 0.1, 'sawtooth', 0.08);
+      }
+      state.units = state.units.filter(u => u.hp > 0);
+      emitChange();
+      return true;
+    }
+
+    function actCapture(owner, unitId) {
+      const u = state.units.find(x => x.id === unitId && x.owner === owner && x.hp > 0);
+      if (!u || owner !== state.active || u.attacked || u.paralyzed) return false;
+      if (!UNITS[u.defId].capture) return false;
+      const tile = state.tiles[u.row][u.col];
+      if (!tile.s || tile.owner === owner) return false;
+
+      tile.cap = Math.max(0, tile.cap - u.hp);
+      u.moved = true; u.attacked = true;
+      if (tile.cap <= 0) {
+        tile.owner = owner;
+        tile.cap = STRUCTURES[tile.s].str;
+        emitFx({ kind: 'text', c: u.col, r: u.row, text: 'CAPTURED!', color: '#facc15', dur: 1.0 });
+        emitSound(620, 0.14);
+      } else {
+        emitFx({ kind: 'text', c: u.col, r: u.row, text: `CAP -${u.hp}`, color: '#facc15', dur: 0.8 });
+        emitSound(420, 0.08);
+      }
+      emitChange();
+      return true;
+    }
+
+    function findSummonSpot(owner, pc, pr) {
+      if (!unitAt(pc, pr)) return { c: pc, r: pr };
+      const occ = unitAt(pc, pr);
+      if (occ && occ.owner !== owner && UNITS[occ.defId].cls === 'Flying') {
+        for (const [dc, dr] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          const nc = pc + dc, nr = pr + dr;
+          if (nc >= 0 && nr >= 0 && nc < state.cols && nr < state.rows && !unitAt(nc, nr) && state.tiles[nr][nc].t !== 'M' && state.tiles[nr][nc].t !== 'W') {
+            return { c: nc, r: nr };
+          }
+        }
+      }
+      return null;
+    }
+
+    function actSummon(owner, pc, pr, defId) {
+      if (owner !== state.active) return false;
+      const p = state.players[owner];
+      const def = UNITS[defId];
+      if (!def || def.faction !== p.faction || def.unbuyable) return false;
+      if (def.lv > p.favour || p.mp < def.mp) return false;
+      const tile = state.tiles[pr] && state.tiles[pr][pc];
+      if (!tile || tile.s !== 'P' || tile.owner !== owner) return false;
+      const spot = findSummonSpot(owner, pc, pr);
+      if (!spot) return false;
+
+      p.mp -= def.mp;
+      if (!def.core && def.lv === p.favour && p.favour < 5) {
+        p.favour++;
+        emitFx({ kind: 'text', c: spot.c, r: spot.r, text: `FAVOUR LV ${p.favour}!`, color: '#38bdf8', dur: 1.2 });
+      }
+      spawnUnit(owner, defId, spot.c, spot.r, true);
+      emitSound(540, 0.1);
+      emitChange();
+      return true;
+    }
+
+    function actAbility(owner, unitId) {
+      const u = state.units.find(x => x.id === unitId && x.owner === owner && x.hp > 0);
+      if (!u || owner !== state.active || u.attacked || u.paralyzed) return false;
+      const def = UNITS[u.defId];
+      const tile = state.tiles[u.row][u.col];
+
+      if (def.openPortal && tile.t === 'O' && !tile.s) {
+        tile.s = 'P'; tile.owner = owner; tile.cap = STRUCTURES.P.str;
+        u.hp = 0; state.units = state.units.filter(x => x.hp > 0);
+        emitFx({ kind: 'text', c: u.col, r: u.row, text: 'NEW PORTAL!', color: '#a855f7', dur: 1.1 });
+        emitSound(680, 0.16); emitChange(); return true;
+      }
+      if (def.rally) {
+        let did = false;
+        for (const [dc, dr] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          const nc = u.col + dc, nr = u.row + dr;
+          if (nc < 0 || nr < 0 || nc >= state.cols || nr >= state.rows) continue;
+          const adj = unitAt(nc, nr);
+          if (adj && adj.owner === owner && adj.defId === 'us_volunteer' && adj.hp < adj.maxHp) {
+            adj.hp = adj.maxHp; did = true;
+            emitFx({ kind: 'text', c: nc, r: nr, text: 'RALLIED', color: '#34d399', dur: 0.9 });
+          } else if (!adj && state.tiles[nr][nc].bones) {
+            state.tiles[nr][nc].bones = false;
+            spawnUnit(owner, 'us_volunteer', nc, nr, true);
+            emitFx({ kind: 'text', c: nc, r: nr, text: 'RAISED!', color: '#38bdf8', dur: 0.9 });
+            did = true;
+          }
+        }
+        if (did) { u.attacked = true; u.moved = true; emitSound(580, 0.1); emitChange(); return true; }
+      }
+      if (def.boost) {
+        let did = false;
+        for (const [dc, dr] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          const adj = unitAt(u.col + dc, u.row + dr);
+          if (adj && adj.owner === owner) {
+            adj.hp += 5; adj.boost = (adj.boost || 0) + 5; did = true;
+            emitFx({ kind: 'text', c: adj.col, r: adj.row, text: '+5 HP', color: '#34d399', dur: 0.9 });
+          }
+        }
+        if (did) { u.attacked = true; u.moved = true; emitSound(600, 0.1); emitChange(); return true; }
+      }
+      if (def.deployable && !u.deployed) {
+        u.deployed = true; u.hp = 20; u.maxHp = 20; u.moved = true; u.attacked = true;
+        emitFx({ kind: 'text', c: u.col, r: u.row, text: 'DEPLOYED', color: '#facc15', dur: 0.9 });
+        emitSound(300, 0.12); emitChange(); return true;
+      }
+      if (def.plant) {
+        u.hp = 0; state.units = state.units.filter(x => x.hp > 0);
+        emitFx({ kind: 'text', c: u.col, r: u.row, text: 'WITHERED', color: '#94a3b8', dur: 0.8 });
+        emitChange(); return true;
+      }
+      return false;
+    }
+
+    function scheduleBot() {
+      stopBot();
+      if (phase !== 'playing') return;
+      const p = state.players[state.active];
+      if (!p || p.kind !== 'bot') return;
+      botTimer = setTimeout(runBotStep, state.botSpeed);
+    }
+
+    function runBotStep() {
+      if (phase !== 'playing') return;
+      const idx = state.active;
+      const p = state.players[idx];
+      if (!p || p.kind !== 'bot') return;
+
+      for (const u of state.units) {
+        if (u.owner !== idx || u.hp <= 0 || u.attacked || u.paralyzed) continue;
+        if (UNITS[u.defId].capture && state.tiles[u.row][u.col].s && state.tiles[u.row][u.col].owner !== idx) {
+          if (actCapture(idx, u.id)) { scheduleBot(); return; }
+        }
+      }
+      for (const u of state.units) {
+        if (u.owner !== idx || u.hp <= 0 || u.attacked || u.paralyzed) continue;
+        const tgts = getAttackTargets(state, u);
+        if (tgts.length) {
+          tgts.sort((a, b) => {
+            const ca = computeCombat(state, u, a);
+            const cb = computeCombat(state, u, b);
+            return (cb.atkDmg - cb.defDmg) - (ca.atkDmg - ca.defDmg);
+          });
+          if (actAttack(idx, u.id, tgts[0].id)) { scheduleBot(); return; }
+        }
+      }
+      for (const u of state.units) {
+        if (u.owner !== idx || u.hp <= 0 || u.moved || u.paralyzed) continue;
+        const reach = getReachableTiles(state, u);
+        const opts = [...reach.keys()].map(k => { const [c, r] = k.split(',').map(Number); return { c, r }; }).filter(o => o.c !== u.col || o.r !== u.row);
+        if (!opts.length) continue;
+
+        let goal = null, bestD = 999;
+        if (UNITS[u.defId].capture) {
+          for (let r = 0; r < state.rows; r++) for (let c = 0; c < state.cols; c++) {
+            const tile = state.tiles[r][c];
+            if (tile.s && tile.owner !== idx) {
+              const d = Math.abs(c - u.col) + Math.abs(r - u.row);
+              if (d < bestD) { bestD = d; goal = { c, r }; }
+            }
+          }
+        }
+        if (!goal) {
+          for (const e of state.units) {
+            if (e.owner !== idx && e.hp > 0) {
+              const d = Math.abs(e.col - u.col) + Math.abs(e.row - u.row);
+              if (d < bestD) { bestD = d; goal = { c: e.col, r: e.row }; }
+            }
+          }
+        }
+        if (goal) {
+          opts.sort((a, b) => (Math.abs(a.c - goal.c) + Math.abs(a.r - goal.r)) - (Math.abs(b.c - goal.c) + Math.abs(b.r - goal.r)));
+          if (actMove(idx, u.id, opts[0].c, opts[0].r)) { scheduleBot(); return; }
+        }
+      }
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const tile = state.tiles[r][c];
+          if (tile.s !== 'P' || tile.owner !== idx) continue;
+          if (!findSummonSpot(idx, c, r)) continue;
+          const pool = getFactionUnits(p.faction).filter(d => !d.unbuyable && d.lv <= p.favour && d.mp <= p.mp);
+          if (!pool.length) continue;
+          const capCount = state.units.filter(u => u.owner === idx && UNITS[u.defId].capture).length;
+          let pick = pool.find(d => d.role === 'barbarian' && capCount < 2);
+          if (!pick) pick = pool.find(d => !d.core && d.lv === p.favour);
+          if (!pick) pick = pool.sort((a, b) => b.mp - a.mp)[0];
+          if (pick && actSummon(idx, c, r, pick.id)) { scheduleBot(); return; }
+        }
+      }
+      endTurn();
+    }
+
+    function packState(no) {
+      return {
+        t: 'state',
+        no,
+        phase,
+        biome: state.biome,
+        turn: state.turn,
+        turnLimit: state.turnLimit,
+        active: state.active,
+        cols: state.cols,
+        rows: state.rows,
+        tiles: phase === 'playing' ? state.tiles.map(row => row.map(t => [t.t, t.s || '', t.owner, t.cap, t.bones ? 1 : 0])) : [],
+        players: state.players.map(p => [p.name, p.faction, p.color, p.kind, p.away ? 1 : 0, p.mp, p.vp, p.favour]),
+        units: state.units.map(u => [u.id, u.owner, u.defId, u.col, u.row, u.hp, u.maxHp, u.moved ? 1 : 0, u.attacked ? 1 : 0, u.paralyzed ? 1 : 0, u.boost || 0, u.deployed ? 1 : 0])
+      };
+    }
+
+    return {
+      get phase() { return phase; },
+      state,
+      countHumans, countBots, countPhones, formatStartLabel,
+      addBot, addLocalHuman, joinPhone, setPhoneAway, removePlayer, setPlayerConfig, applyPreset,
+      startMatch, beginTurn, endTurn, backToLobby,
+      actMove, actAttack, actCapture, actSummon, actAbility,
+      unitAt, findSummonSpot, scheduleBot, runBotStep, stopBot, packState
+    };
+  }
+
   const Game = {
     FACTIONS, RING_COLORS, RING_ORDER, MAP_SIZES, STRUCTURES, THEMES, UNITS,
     getFactionUnits, getCoreUnit,
     getMatchupMult, getTerrainDef, isEnemyAuraActive, isInFog, hasLineOfSight, canAttack, computeDamage, computeCombat,
     getMoveCost, getUnitSpeed, getReachableTiles, getAttackTargets,
-    generateMap, isoToScreen, screenToIso, drawBaseRing, drawUnit, drawBoard
+    generateMap, isoToScreen, screenToIso, drawBaseRing, drawUnit, drawBoard,
+    createEngine, unpackState
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = Game;
