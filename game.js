@@ -1370,23 +1370,46 @@
       }
     } else if (tile.s === 'P') {
       const s = w * 0.42;
-      const pCol = ownerColor || th.portalA;
-      ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.ellipse(x, y + 2, s * 0.9, s * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+      const owned = !!ownerColor;
+      const pCol = owned ? ownerColor : '#94a3b8';
+      const coreCol = owned ? '#f8fafc' : '#cbd5e1';
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.beginPath(); ctx.ellipse(x, y + 2, s * 0.9, s * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Owned portals get a crisp glowing team-colored ring around the stone circle
+      if (owned) {
+        ctx.save();
+        ctx.strokeStyle = ownerColor;
+        ctx.lineWidth = Math.max(2.5, w * 0.045);
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath(); ctx.ellipse(x, y + 1, s * 0.96, s * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(1, w * 0.015);
+        ctx.globalAlpha = 0.6;
+        ctx.beginPath(); ctx.ellipse(x, y + 1, s * 0.96, s * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
       for (let i = 0; i < 6; i++) {
         const ang = (i / 6) * Math.PI * 2;
         const rx = x + Math.cos(ang) * s * 0.62, ry = y + Math.sin(ang) * s * 0.30;
-        ctx.fillStyle = i % 2 === 0 ? '#64748b' : '#475569';
+        ctx.fillStyle = i % 2 === 0 ? (owned ? '#64748b' : '#57606b') : (owned ? '#475569' : '#3d444d');
         ctx.beginPath(); ctx.moveTo(rx - s * 0.16, ry + s * 0.08); ctx.lineTo(rx, ry - s * 0.22); ctx.lineTo(rx + s * 0.16, ry + s * 0.08); ctx.closePath(); ctx.fill();
       }
-      const beamH = h * 2.6;
+
+      const beamH = owned ? h * 2.8 : h * 1.45;
       const bg = ctx.createLinearGradient(x, y, x, y - beamH);
-      bg.addColorStop(0, pCol + '99'); bg.addColorStop(1, 'rgba(0,0,0,0)');
+      bg.addColorStop(0, owned ? pCol + 'b0' : 'rgba(148,163,184,0.34)');
+      bg.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = bg; ctx.fillRect(x - s * 0.48, y - beamH, s * 0.96, beamH);
-      const pulse = 1 + Math.sin(t * 4.5) * 0.08;
-      ctx.fillStyle = pCol; ctx.globalAlpha = 0.8;
-      ctx.beginPath(); ctx.ellipse(x, y - s * 0.36, s * 0.36 * pulse, s * 0.46 * pulse, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#f0f9ff';
-      ctx.beginPath(); ctx.ellipse(x, y - s * 0.36, s * 0.18 * pulse, s * 0.24 * pulse, 0, 0, Math.PI * 2); ctx.fill();
+
+      const pulse = 1 + Math.sin(t * (owned ? 4.5 : 2.0)) * (owned ? 0.09 : 0.04);
+      ctx.fillStyle = pCol;
+      ctx.globalAlpha = owned ? 0.88 : 0.55;
+      ctx.beginPath(); ctx.ellipse(x, y - s * 0.36, s * (owned ? 0.36 : 0.26) * pulse, s * (owned ? 0.46 : 0.34) * pulse, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = coreCol;
+      ctx.globalAlpha = owned ? 0.95 : 0.65;
+      ctx.beginPath(); ctx.ellipse(x, y - s * 0.36, s * (owned ? 0.18 : 0.12) * pulse, s * (owned ? 0.24 : 0.16) * pulse, 0, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
     }
 
