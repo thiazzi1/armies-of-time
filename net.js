@@ -1,6 +1,6 @@
 // NET.JS: joins phones to the big screen. You shouldn't need to change anything below the first four lines.
 const GAME = 'armies-of-time'; // change this: letters, numbers and dashes. Must be different from every other game
-const VERSION = 2;             // add 1 whenever old and new pages couldn't play together
+const VERSION = 3;             // add 1 whenever old and new pages couldn't play together
 const SLOTS = 4;               // how many games can be running in the world at once
 const MAX = 3;                 // players per game
 

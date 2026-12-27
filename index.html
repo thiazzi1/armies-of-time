@@ -9,8 +9,8 @@
   html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #141b16; color: #f8fafc; font: 16px system-ui, -apple-system, sans-serif; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
   .overlay { position: fixed; inset: 0; padding: 18px; background: #121820; overflow-y: auto; z-index: 30; }
-  .wrap { max-width: 680px; margin: 0 auto; }
-  input { width: 100%; padding: 13px 14px; font: 700 17px system-ui, sans-serif; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: #0b1118; color: #fff; margin: 6px 0 12px; -webkit-user-select: text; user-select: text; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  input { width: 100%; padding: 11px 12px; font: 700 16px system-ui, sans-serif; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: #0b1118; color: #fff; -webkit-user-select: text; user-select: text; }
   select { background: #0b1118; color: #f8fafc; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; padding: 8px; font: 600 13px system-ui, sans-serif; min-height: 40px; }
   button { min-height: 48px; padding: 10px 14px; border: 0; border-radius: 12px; font: 700 15px system-ui, sans-serif; color: #fff; background: #2563eb; cursor: pointer; touch-action: manipulation; }
   button:hover { filter: brightness(1.08); }
@@ -19,16 +19,15 @@
   button.green { background: #059669; }
   button.danger { background: #dc2626; }
   button.sm { min-height: 40px; padding: 6px 10px; font-size: 13px; border-radius: 9px; }
-  button:disabled { opacity: 0.42; cursor: not-allowed; }
-  .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 12px; }
-  @media (max-width: 520px) { .presets { grid-template-columns: repeat(2, 1fr); } }
-  .pRow { display: grid; grid-template-columns: 1.2fr 1fr 0.85fr auto; gap: 6px; align-items: center; padding: 8px; background: rgba(255,255,255,0.06); border-radius: 10px; margin-bottom: 8px; font-size: 13px; }
-  @media (max-width: 520px) { .pRow { grid-template-columns: 1fr auto; } .pRow select { grid-column: span 1; } }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .pRow { display: grid; grid-template-columns: 1.2fr 1fr 0.85fr auto; gap: 6px; align-items: center; padding: 8px; background: rgba(255,255,255,0.06); border-radius: 10px; margin-bottom: 8px; font-size: 14px; }
+  @media (max-width: 500px) { .pRow { grid-template-columns: 1fr 1fr auto; } .pRow .pName { grid-column: span 2; } }
   .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
   .opts label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #94a3b8; }
   .chipGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 16px; }
   .chip { min-height: 48px; background: #1e293b; border: 2px solid transparent; border-radius: 10px; padding: 8px; font-weight: 700; color: #e2e8f0; }
   .chip.active { border-color: #facc15; background: #0f172a; }
+  #openGamesBanner { background: rgba(37,99,235,0.18); border: 1px solid rgba(56,189,248,0.45); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
   #topHud { position: fixed; top: 8px; left: 8px; right: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 15; pointer-events: none; }
   .hudRow { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .pill { background: rgba(10,16,24,0.88); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; pointer-events: auto; }
@@ -88,54 +87,33 @@
   <div id="summonList"></div>
 </div>
 
-<!-- LANDING MENU (TV OPTIONAL!) -->
-<div class="overlay" id="menu">
+<!-- CLEAN DIRECT LOBBY -->
+<div class="overlay" id="hostLobby">
   <div class="wrap">
-    <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#38bdf8;text-transform:uppercase;">3-Faction Isometric Strategy</div>
-    <h1 style="margin:4px 0 6px;font-size:30px;">Armies of Time</h1>
-    <div style="color:#94a3b8;font-size:14px;margin-bottom:14px;">Play solo, pass-and-play, watch bots, or host for friends on Wi-Fi — <b>no TV required</b>.</div>
-    <label style="font-size:13px;color:#cbd5e1;">Your Name</label>
-    <input id="name" maxlength="12" placeholder="Player 1" />
-    <button class="gold" id="hostHereBtn" style="width:100%;font-size:17px;">Play / Host Here (No TV Needed)</button>
-    <div style="margin-top:20px;border-top:1px solid rgba(255,255,255,0.12);padding-top:14px;">
-      <div style="font-size:13px;font-weight:700;color:#cbd5e1;margin-bottom:8px;">Or Join an Open TV / Host Game</div>
-      <div id="games" style="color:#facc15;font-size:14px;font-weight:600;">Looking for open games…</div>
-    </div>
-    <div style="margin-top:18px;font-size:12px;color:#64748b;text-align:center;">
-      Want a big-screen War Room? Open <a href="tv.html" style="color:#38bdf8;">tv.html</a> on a TV or laptop.
-    </div>
-  </div>
-</div>
-
-<!-- HOST LOBBY (Works standalone on Phone / Laptop!) -->
-<div class="overlay" id="hostLobby" hidden>
-  <div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-      <div>
-        <h2 style="margin:0;font-size:24px;">Match Lobby</h2>
-        <div style="font-size:12px;color:#94a3b8;">0–3 Humans + 0–3 Bots · Same faction allowed (pick ring colors)</div>
-      </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+      <h1 style="margin:0;font-size:28px;">Armies of Time</h1>
       <button class="sec sm" id="toggleQrBtn">Invite Phones</button>
     </div>
 
-    <div class="presets">
-      <button class="sec sm" data-preset="1p1b">1P + 1 Bot</button>
-      <button class="sec sm" data-preset="1p2b">1P + 2 Bots</button>
-      <button class="sec sm" data-preset="2b">2 Bots</button>
-      <button class="sec sm" data-preset="3b">3 Bots FFA</button>
+    <!-- Appears automatically only when another open game is detected on Wi-Fi -->
+    <div id="openGamesBanner" hidden>
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Join Open Game</div>
+      <input id="joinName" maxlength="12" placeholder="Your Name" style="margin-bottom:8px;" />
+      <div id="openGamesList"></div>
     </div>
 
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;color:#cbd5e1;">
-      <span><b>Players &amp; Bots</b> (<span id="hostCount">0</span> / 6)</span>
-      <div style="display:flex;gap:6px;">
-        <button class="sec sm" id="addLocalBtn">+ Local Player</button>
-        <button class="sec sm" id="addBotBtn">+ Bot</button>
-      </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button class="sec" id="addLocalBtn" style="flex:1;">+ Add Player</button>
+      <button class="sec" id="addBotBtn" style="flex:1;">+ Add Bot</button>
     </div>
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">
+      <span id="hostCount">0</span> / 6 total · 0–3 players, 0–3 bots
+    </div>
+
     <div id="hostPlayerList"></div>
 
     <div id="qrPanel" hidden>
-      <div style="font-weight:700;font-size:14px;">Other Phones Can Join This Device</div>
+      <div style="font-weight:700;font-size:14px;">Invite Phones on Same Wi-Fi</div>
       <div id="joinUrl" style="font-size:12px;color:#94a3b8;margin-top:4px;">Starting host…</div>
       <div id="qrImg"></div>
     </div>
@@ -148,11 +126,11 @@
           <option value="large">Large (18×14)</option>
         </select>
       </label>
-      <label>Biome Theme
+      <label>Biome
         <select id="optBiome">
           <option value="temperate">Temperate</option>
           <option value="desert">Desert</option>
-          <option value="frozen">Frozen Wastes</option>
+          <option value="frozen">Frozen</option>
           <option value="swamp">Swamp</option>
         </select>
       </label>
@@ -180,13 +158,13 @@
 <div class="overlay" id="lobbyWait" hidden>
   <div class="wrap">
     <h2 style="margin:4px 0 6px;">Joined Lobby</h2>
-    <div style="color:#94a3b8;font-size:14px;margin-bottom:14px;">Pick your faction and team ring color. Multiple players can use the same faction!</div>
+    <div style="color:#94a3b8;font-size:14px;margin-bottom:14px;">Pick your faction and team ring color.</div>
     <div style="font-weight:700;font-size:14px;">Faction</div>
     <div class="chipGrid" id="factionChips"></div>
     <div style="font-weight:700;font-size:14px;">Team Ring Color</div>
     <div class="chipGrid" id="colorChips"></div>
     <div style="margin-top:16px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.06);font-size:14px;color:#cbd5e1;">
-      Waiting for the host to press <b>Start Match</b>…
+      Waiting for the host to start…
     </div>
   </div>
 </div>
@@ -206,17 +184,17 @@
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/qrcode.js"></script>
-<script src="net.js"></script>
-<script src="game.js"></script>
+<script src="net.js?v=3"></script>
+<script src="game.js?v=3"></script>
 <script>
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
   const startTime = performance.now();
 
-  let mode = 'landing'; // 'landing' | 'host' | 'client'
+  let mode = 'host'; // 'host' | 'client'
+  let hostingNet = false;
   let me = -1, lastNo = 0, seqNo = Date.now();
-  let engine = null;
   let state = null;
   let selectedUnitId = null;
   let selectedPortal = null;
@@ -224,11 +202,10 @@
   let fx = [];
   let noteTimer = null;
 
-  // Camera pan/zoom state
   let panX = 0, panY = 0, zoom = 1.0;
   let drag = null, movedDist = 0;
 
-  $('name').value = localStorage.getItem('aot-name') || '';
+  $('joinName').value = localStorage.getItem('aot-name') || '';
 
   function showNote(text, ms = 1800) {
     $('note').textContent = text;
@@ -239,12 +216,8 @@
   function currentControllerIndex() {
     if (!state) return -1;
     if (mode === 'client') return me;
-    if (mode === 'host') {
-      const p = state.players[state.active];
-      // When hosting, you directly control any 'local' human player on their turn (solo or pass-and-play)
-      if (p && p.kind === 'local') return p.n;
-    }
-    return -1;
+    const p = state.players[state.active];
+    return (p && p.kind === 'local') ? p.n : -1;
   }
 
   // ---- Build client faction & ring pickers ----
@@ -264,36 +237,40 @@
     cGrid.appendChild(b);
   });
 
-  // ---- HOST MODE (No TV Needed!) ----
-  function enterHostMode() {
-    if (mode !== 'landing') return;
-    mode = 'host';
-    const myName = $('name').value.trim() || 'Player 1';
-    localStorage.setItem('aot-name', myName);
+  // ---- Shared Local Engine (Starts immediately on load — works offline too!) ----
+  const engine = Game.createEngine({
+    onChange() {
+      if (mode !== 'host') return;
+      state = { phase: engine.phase, ...engine.state };
+      renderHostLobby();
+      syncUI();
+      broadcastState();
+    },
+    onFx(item) {
+      item.t0 = (performance.now() - startTime) / 1000;
+      fx.push(item); if (fx.length > 35) fx.shift();
+      if (hostingNet) try { Net.tell('all', { t: 'fx', item }); } catch {}
+    },
+    onBanner(text) { showNote(text, 2000); },
+    onGameOver(sorted) {
+      showGameOver(sorted);
+      if (hostingNet) try { Net.tell('all', { t: 'gameover', sorted: sorted.map(p => [p.name, p.faction, p.color, p.vp]) }); } catch {}
+    }
+  });
 
-    engine = Game.createEngine({
-      onChange() {
-        state = { phase: engine.phase, ...engine.state };
-        renderHostLobby();
-        syncUI();
-        broadcastState();
-      },
-      onFx(item) {
-        item.t0 = (performance.now() - startTime) / 1000;
-        fx.push(item);
-        if (fx.length > 35) fx.shift();
-        try { Net.tell('all', { t: 'fx', item }); } catch {}
-      },
-      onBanner(text) { showNote(text, 2000); },
-      onGameOver(sorted) { showGameOver(sorted); try { Net.tell('all', { t: 'gameover', sorted: sorted.map(p => [p.name, p.faction, p.color, p.vp]) }); } catch {} }
-    });
+  // Start with 1 Player + 1 Bot ready to go
+  engine.addLocalHuman(localStorage.getItem('aot-name') || 'Player 1', 'america');
+  engine.addBot('russia', 'Russia Bot');
+  $('lobbyBtn').hidden = false;
 
-    engine.applyPreset('1p1b', myName);
-    $('menu').hidden = true;
-    $('hostLobby').hidden = false;
-    $('lobbyBtn').hidden = false;
+  function broadcastState() {
+    if (mode !== 'host' || !hostingNet) return;
+    try { Net.state(() => engine.packState(++seqNo)); } catch {}
+  }
 
-    // Also open PeerJS host so other phones on the same Wi-Fi can join this device if desired!
+  function startHostingPhones() {
+    if (hostingNet) return;
+    hostingNet = true;
     try {
       Net.host({
         open() {
@@ -304,7 +281,7 @@
             $('qrImg').innerHTML = q.createImgTag(5, 6);
           }
         },
-        info: () => ({ name: `${myName}'s game`, players: engine.countPhones(), max: 3 }),
+        info: () => ({ name: 'Armies of Time', players: engine.countPhones(), max: 3 }),
         join(token, name) { return engine.joinPhone(token, name); },
         away(n, is) { engine.setPhoneAway(n, is); },
         input(n, d) {
@@ -323,13 +300,7 @@
     } catch {}
   }
 
-  function broadcastState() {
-    if (mode !== 'host' || !engine) return;
-    try { Net.state(() => engine.packState(++seqNo)); } catch {}
-  }
-
   function renderHostLobby() {
-    if (mode !== 'host' || !engine) return;
     const ps = engine.state.players;
     $('hostCount').textContent = ps.length;
     const list = $('hostPlayerList');
@@ -338,9 +309,9 @@
       const row = document.createElement('div');
       row.className = 'pRow';
       row.style.borderLeft = `4px solid ${Game.RING_COLORS[p.color].mid}`;
-      const tag = p.kind === 'bot' ? 'BOT' : (p.kind === 'phone' ? (p.away ? 'AWAY' : 'PHONE') : 'LOCAL');
+      const tag = p.kind === 'bot' ? 'BOT' : (p.kind === 'phone' ? (p.away ? 'AWAY' : 'PHONE') : 'PLAYER');
       row.innerHTML = `
-        <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>${p.name}</b> <small style="color:#94a3b8;">${tag}</small></div>
+        <div class="pName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>${p.name}</b> <small style="color:#94a3b8;">${tag}</small></div>
         <select data-f="${i}">${Object.values(Game.FACTIONS).map(f => `<option value="${f.id}" ${p.faction === f.id ? 'selected' : ''}>${f.name}</option>`).join('')}</select>
         <select data-c="${i}">${Game.RING_ORDER.map(ck => `<option value="${ck}" ${p.color === ck ? 'selected' : ''}>${Game.RING_COLORS[ck].label}</option>`).join('')}</select>
         <button class="sec sm" data-del="${i}">✕</button>
@@ -356,15 +327,13 @@
     $('hostStartBtn').textContent = engine.formatStartLabel();
   }
 
-  $('hostHereBtn').onclick = enterHostMode;
-  $('toggleQrBtn').onclick = () => { $('qrPanel').hidden = !$('qrPanel').hidden; };
-  document.querySelectorAll('[data-preset]').forEach(btn => {
-    btn.onclick = () => engine && engine.applyPreset(btn.dataset.preset, $('name').value.trim() || 'Player 1');
-  });
-  $('addBotBtn').onclick = () => engine && engine.addBot();
-  $('addLocalBtn').onclick = () => engine && engine.addLocalHuman();
+  $('toggleQrBtn').onclick = () => {
+    $('qrPanel').hidden = !$('qrPanel').hidden;
+    if (!$('qrPanel').hidden) startHostingPhones();
+  };
+  $('addBotBtn').onclick = () => engine.addBot();
+  $('addLocalBtn').onclick = () => engine.addLocalHuman();
   $('hostStartBtn').onclick = () => {
-    if (!engine) return;
     selectedUnitId = null; pendingAttack = null; fx = []; panX = 0; panY = 0; zoom = 1.0;
     const ok = engine.startMatch({
       size: $('optSize').value,
@@ -375,45 +344,48 @@
     if (ok) { $('hostLobby').hidden = true; $('gameOver').hidden = true; }
   };
   $('lobbyBtn').onclick = () => {
-    if (mode !== 'host' || !engine) return;
+    if (mode !== 'host') return;
     engine.backToLobby();
     $('gameOver').hidden = true;
     $('hostLobby').hidden = false;
   };
-  $('playAgainBtn').onclick = () => {
-    if (mode === 'host' && engine) $('hostStartBtn').onclick();
-  };
+  $('playAgainBtn').onclick = () => { if (mode === 'host') $('hostStartBtn').onclick(); };
   $('backLobbyBtn').onclick = () => $('lobbyBtn').onclick();
 
-  // ---- CLIENT MODE (Auto-discover TV or Phone Host) ----
-  Net.find(list => {
-    if (mode !== 'landing' || me >= 0) return;
-    $('games').innerHTML = '';
-    if (!list.length) { $('games').textContent = 'No open TV/host found (you can Play / Host Here above!).'; return; }
-    for (const g of list) {
-      const b = document.createElement('button');
-      b.style.width = '100%';
-      b.style.marginBottom = '8px';
-      b.textContent = `Join ${g.name || 'Game'} (${g.players} of ${g.max} phones in)`;
-      b.onclick = () => {
-        const name = $('name').value.trim() || 'Player';
-        localStorage.setItem('aot-name', name);
-        mode = 'client';
-        $('games').textContent = 'Joining…';
-        Net.join(g.slot, name, hooks);
-      };
-      $('games').appendChild(b);
-    }
-  });
+  // ---- Auto-discover open games on Wi-Fi (banner only shows if one is found!) ----
+  if (typeof Peer === 'function') {
+    Net.find(list => {
+      if (mode !== 'host' || engine.phase !== 'lobby' || hostingNet || me >= 0) return;
+      $('openGamesBanner').hidden = !list.length;
+      const box = $('openGamesList');
+      box.innerHTML = '';
+      for (const g of list) {
+        const b = document.createElement('button');
+        b.style.width = '100%';
+        b.style.marginBottom = '6px';
+        b.textContent = `Join ${g.name || 'Game'} (${g.players}/${g.max})`;
+        b.onclick = () => {
+          const name = $('joinName').value.trim() || 'Player';
+          localStorage.setItem('aot-name', name);
+          engine.stopBot();
+          mode = 'client';
+          $('lobbyBtn').hidden = true;
+          b.textContent = 'Joining…';
+          Net.join(g.slot, name, hooks);
+        };
+        box.appendChild(b);
+      }
+    });
+  }
 
   const hooks = {
     in(n) {
       me = n;
-      $('menu').hidden = true;
+      $('hostLobby').hidden = true;
       $('lobbyWait').hidden = false;
       if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
     },
-    full() { mode = 'landing'; $('games').textContent = 'That game is full (3 phones max).'; },
+    full() { mode = 'host'; showNote('That game is full (3 phones max).'); },
     quiet(q) { if (q) showNote('Reconnecting…', 0); else if ($('note').textContent === 'Reconnecting…') $('note').textContent = ''; },
     msg(m) {
       if (mode !== 'client') return;
@@ -449,10 +421,8 @@
     $('gameOver').hidden = false;
   }
 
-  // ---- Action Dispatcher (Host executes directly; Client sends Net.input) ----
   function sendCmd(payload) {
     if (mode === 'client') { Net.input(payload, true); return; }
-    if (mode !== 'host' || !engine) return;
     const ctrl = currentControllerIndex();
     if (ctrl < 0) return;
     if (payload.cmd === 'move') engine.actMove(ctrl, payload.id, payload.c, payload.r);
@@ -467,8 +437,8 @@
     if (!state) return;
     if (state.phase === 'lobby') {
       $('topHud').hidden = true; $('bottomBar').hidden = true; $('zoomBar').hidden = true; $('drawer').hidden = true; $('previewBox').hidden = true;
-      if (mode === 'host') { $('hostLobby').hidden = false; }
-      else if (mode === 'client') {
+      if (mode === 'host') $('hostLobby').hidden = false;
+      else {
         $('lobbyWait').hidden = false;
         const myP = state.players[me];
         if (myP) {
@@ -508,7 +478,6 @@
       el.textContent = `${p.name}: ${p.vp}VP`;
       strip.appendChild(el);
     });
-
     updateContextButton();
   }
 
@@ -597,7 +566,6 @@
   $('zoomInBtn').onclick = () => { zoom = Math.min(2.2, zoom + 0.25); };
   $('zoomOutBtn').onclick = () => { zoom = Math.max(0.65, zoom - 0.25); };
 
-  // ---- Canvas pan & tap ----
   const cv = $('cv');
   function getCam(w, h) {
     const cols = state ? state.cols : 12, rows = state ? state.rows : 10;
@@ -613,8 +581,7 @@
 
   cv.onpointerdown = e => {
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, px: panX, py: panY };
-    movedDist = 0;
-    cv.setPointerCapture(e.pointerId);
+    movedDist = 0; cv.setPointerCapture(e.pointerId);
   };
   cv.onpointermove = e => {
     if (!drag || e.pointerId !== drag.id) return;
@@ -639,24 +606,16 @@
     const sel = state.units.find(u => u.id === selectedUnitId && u.hp > 0);
     if (ctrl >= 0 && state.active === ctrl && sel && sel.owner === ctrl) {
       if (clicked && clicked.owner !== ctrl && Game.canAttack(state, sel, clicked)) {
-        pendingAttack = { atk: sel.id, def: clicked.id };
-        updateContextButton();
-        return;
+        pendingAttack = { atk: sel.id, def: clicked.id }; updateContextButton(); return;
       }
       if (!clicked && !sel.moved && Game.getReachableTiles(state, sel).has(c + ',' + r)) {
-        sendCmd({ cmd: 'move', id: sel.id, c, r });
-        pendingAttack = null;
-        return;
+        sendCmd({ cmd: 'move', id: sel.id, c, r }); pendingAttack = null; return;
       }
     }
     pendingAttack = null;
-    if (ctrl >= 0 && clicked && clicked.owner === ctrl) {
-      selectedUnitId = clicked.id;
-    } else if (ctrl >= 0 && !clicked && state.tiles[r][c].s === 'P' && state.tiles[r][c].owner === ctrl) {
-      openSummonDrawer(c, r);
-    } else {
-      selectedUnitId = null;
-    }
+    if (ctrl >= 0 && clicked && clicked.owner === ctrl) selectedUnitId = clicked.id;
+    else if (ctrl >= 0 && !clicked && state.tiles[r][c].s === 'P' && state.tiles[r][c].owner === ctrl) openSummonDrawer(c, r);
+    else selectedUnitId = null;
     updateContextButton();
   }
 
@@ -676,8 +635,7 @@
         selectedId: selectedUnitId, moveTiles, attackTargets, fx
       });
     } else {
-      ctx.fillStyle = '#121820';
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#121820'; ctx.fillRect(0, 0, w, h);
     }
   }
   requestAnimationFrame(frame);
