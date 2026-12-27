@@ -29,8 +29,11 @@
   .chip.active { border-color: #facc15; background: #0f172a; }
   #openGamesBanner { background: rgba(37,99,235,0.18); border: 1px solid rgba(56,189,248,0.45); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
   #topHud { position: fixed; top: 8px; left: 8px; right: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 15; pointer-events: none; }
+  #topHud button { pointer-events: auto; }
   .hudRow { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .pill { background: rgba(10,16,24,0.88); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; pointer-events: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pauseMenu { position: fixed; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center; background: rgba(8,12,18,0.82); backdrop-filter: blur(4px); padding: 18px; }
+  #pauseCard { background: #0f172a; border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; padding: 22px; width: min(340px, 100%); display: flex; flex-direction: column; gap: 10px; text-align: center; }
   #scoreStrip { display: flex; gap: 6px; overflow-x: auto; pointer-events: auto; padding-bottom: 2px; }
   .sc { background: rgba(10,16,24,0.84); border: 1px solid rgba(255,255,255,0.14); border-left: 4px solid #38bdf8; border-radius: 8px; padding: 4px 8px; font-size: 12px; white-space: nowrap; }
   .sc.active { box-shadow: 0 0 0 1.5px #facc15; }
@@ -63,7 +66,7 @@
     <div class="pill" id="mePill">Waiting…</div>
     <div style="display:flex;gap:6px;flex-shrink:0;">
       <div class="pill" id="turnPill">T1</div>
-      <button class="sec sm" id="lobbyBtn" hidden>Lobby</button>
+      <button class="sec sm" id="lobbyBtn">Menu</button>
     </div>
   </div>
   <div id="scoreStrip"></div>
@@ -172,6 +175,17 @@
     <div style="margin-top:16px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.06);font-size:14px;color:#cbd5e1;">
       Waiting for the host to start…
     </div>
+    <button class="danger" id="leaveLobbyWaitBtn" style="width:100%;margin-top:14px;">Leave Lobby</button>
+  </div>
+</div>
+
+<!-- IN-GAME MENU -->
+<div id="pauseMenu" hidden>
+  <div id="pauseCard">
+    <h2 style="margin:0 0 6px;font-size:22px;">Menu</h2>
+    <button id="resumeBtn">Resume</button>
+    <button class="gold" id="restartMatchBtn">Restart Match</button>
+    <button class="danger" id="leaveGameBtn">Back to Lobby</button>
   </div>
 </div>
 
@@ -366,14 +380,33 @@
       focusPlayer(state.active, true);
     }
   };
-  $('lobbyBtn').onclick = () => {
-    if (mode !== 'host') return;
-    engine.backToLobby();
+  function openMenu() {
+    $('drawer').hidden = true;
+    $('restartMatchBtn').hidden = mode !== 'host';
+    $('leaveGameBtn').textContent = mode === 'host' ? 'Back to Lobby' : 'Leave Game';
+    $('pauseMenu').hidden = false;
+  }
+  function leaveToLobby() {
+    $('pauseMenu').hidden = true;
+    $('drawer').hidden = true;
     $('gameOver').hidden = true;
+    if (mode === 'client') {
+      location.reload();
+      return;
+    }
+    engine.stopBot();
+    selectedUnitId = null; pendingAttack = null; fx = []; lastFocusTurnKey = '';
+    engine.backToLobby();
     $('hostLobby').hidden = false;
-  };
+  }
+
+  $('lobbyBtn').onclick = openMenu;
+  $('resumeBtn').onclick = () => { $('pauseMenu').hidden = true; };
+  $('restartMatchBtn').onclick = () => { $('pauseMenu').hidden = true; if (mode === 'host') $('hostStartBtn').onclick(); };
+  $('leaveGameBtn').onclick = leaveToLobby;
+  $('leaveLobbyWaitBtn').onclick = () => location.reload();
   $('playAgainBtn').onclick = () => { if (mode === 'host') $('hostStartBtn').onclick(); };
-  $('backLobbyBtn').onclick = () => $('lobbyBtn').onclick();
+  $('backLobbyBtn').onclick = leaveToLobby;
 
   // ---- Auto-discover open games on Wi-Fi (banner only shows if one is found!) ----
   if (typeof Peer === 'function') {
@@ -392,7 +425,6 @@
           localStorage.setItem('aot-name', name);
           engine.stopBot();
           mode = 'client';
-          $('lobbyBtn').hidden = true;
           b.textContent = 'Joining…';
           Net.join(g.slot, name, hooks);
         };
