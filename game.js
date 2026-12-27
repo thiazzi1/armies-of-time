@@ -1245,20 +1245,22 @@
     if (opts.showHp) {
       const ring = RING_COLORS[opts.ringKey] || RING_COLORS.blue;
       const label = unit.boost > 0 ? `${unit.hp}+` : String(unit.hp);
+      const fs = Math.max(11, Math.min(20, Math.round(baseSize * 0.22)));
+      const ph = Math.max(16, Math.round(fs * 1.38));
       ctx.save();
-      ctx.font = '700 11px system-ui, sans-serif';
-      const tw = Math.max(20, ctx.measureText(label).width + 9);
+      ctx.font = `800 ${fs}px system-ui, sans-serif`;
+      const tw = Math.max(ph + 4, ctx.measureText(label).width + Math.round(fs * 0.85));
       const y = footY + (opts.hpOffsetY || 8);
-      roundRect(ctx, footX - tw / 2, y, tw, 15, 5);
-      ctx.fillStyle = unit.moved && unit.attacked ? 'rgba(30,36,48,0.78)' : 'rgba(10,15,24,0.92)';
+      roundRect(ctx, footX - tw / 2, y, tw, ph, Math.round(ph * 0.34));
+      ctx.fillStyle = unit.moved && unit.attacked ? 'rgba(30,36,48,0.82)' : 'rgba(10,15,24,0.92)';
       ctx.fill();
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = Math.max(1.6, fs * 0.14);
       ctx.strokeStyle = def.core ? '#facc15' : ring.badge;
       ctx.stroke();
       ctx.fillStyle = unit.moved && unit.attacked ? '#94a3b8' : '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(label, footX, y + 8);
+      ctx.fillText(label, footX, y + ph / 2 + 0.5);
       ctx.restore();
     }
   }

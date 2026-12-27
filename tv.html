@@ -141,8 +141,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/qrcode.js"></script>
-<script src="net.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="net.js?v=4"></script>
+<script src="game.js?v=4"></script>
 <script>
 (() => {
   'use strict';
@@ -307,12 +307,12 @@
     cv.width = w; cv.height = h;
     const st = engine.state;
     const span = (st.cols + st.rows) / 2;
-    const tileW = Math.min(110, Math.max(48, Math.min((w * 0.88) / span, (h * 0.72) / (span * 0.5))));
+    const tileW = Math.min(126, Math.max(54, Math.min((w * 0.90) / span, (h * 0.78) / (span * 0.5))));
     const tileH = tileW * 0.5;
     cam = {
       tileW, tileH,
       originX: w / 2 + ((st.rows - st.cols) * tileW) / 4,
-      originY: h / 2 - ((st.cols + st.rows) * tileH) / 4 + 14
+      originY: h / 2 - ((st.cols + st.rows) * tileH) / 4 + 10
     };
   }
   addEventListener('resize', resizeCanvas);

@@ -30,11 +30,11 @@
   #openGamesBanner { background: rgba(37,99,235,0.18); border: 1px solid rgba(56,189,248,0.45); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
   #topHud { position: fixed; top: 8px; left: 8px; right: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 15; pointer-events: none; }
   .hudRow { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .pill { background: rgba(10,16,24,0.88); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; pointer-events: auto; }
+  .pill { background: rgba(10,16,24,0.88); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; pointer-events: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #scoreStrip { display: flex; gap: 6px; overflow-x: auto; pointer-events: auto; padding-bottom: 2px; }
   .sc { background: rgba(10,16,24,0.84); border: 1px solid rgba(255,255,255,0.14); border-left: 4px solid #38bdf8; border-radius: 8px; padding: 4px 8px; font-size: 12px; white-space: nowrap; }
   .sc.active { box-shadow: 0 0 0 1.5px #facc15; }
-  #note { position: fixed; top: 86px; left: 0; right: 0; text-align: center; font-weight: 800; color: #facc15; z-index: 16; pointer-events: none; text-shadow: 0 2px 6px #000; }
+  #note { position: fixed; top: 82px; left: 0; right: 0; text-align: center; font-weight: 800; color: #facc15; z-index: 16; pointer-events: none; text-shadow: 0 2px 6px #000; }
   #zoomBar { position: fixed; right: 10px; bottom: 84px; display: flex; flex-direction: column; gap: 6px; z-index: 15; }
   #zoomBar button { width: 48px; min-height: 48px; padding: 0; font-size: 22px; background: rgba(15,23,42,0.88); border: 1px solid rgba(255,255,255,0.2); }
   #bottomBar { position: fixed; left: 8px; right: 8px; bottom: max(10px, env(safe-area-inset-bottom)); display: flex; gap: 8px; z-index: 15; }
@@ -56,8 +56,8 @@
 <div id="topHud" hidden>
   <div class="hudRow">
     <div class="pill" id="mePill">Waiting…</div>
-    <div style="display:flex;gap:6px;">
-      <div class="pill" id="turnPill">Turn 1</div>
+    <div style="display:flex;gap:6px;flex-shrink:0;">
+      <div class="pill" id="turnPill">T1</div>
       <button class="sec sm" id="lobbyBtn" hidden>Lobby</button>
     </div>
   </div>
@@ -66,6 +66,7 @@
 <div id="note"></div>
 
 <div id="zoomBar" hidden>
+  <button id="focusBtn" title="Focus / Next Unit">◎</button>
   <button id="zoomInBtn">+</button>
   <button id="zoomOutBtn">−</button>
 </div>
@@ -184,8 +185,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/qrcode.js"></script>
-<script src="net.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="net.js?v=4"></script>
+<script src="game.js?v=4"></script>
 <script>
 (() => {
   'use strict';
@@ -202,8 +203,17 @@
   let fx = [];
   let noteTimer = null;
 
-  let panX = 0, panY = 0, zoom = 1.0;
-  let drag = null, movedDist = 0;
+  // World-space camera (CSS pixels at zoom = 1.0 -> big, tappable 116px tiles!)
+  const BASE_TILE_W = 116;
+  const MIN_ZOOM = 0.45, MAX_ZOOM = 2.2;
+  let camWorldX = 0, camWorldY = 260, zoom = 1.0;
+  let targetX = null, targetY = null;
+  let lastFocusTurnKey = '';
+  let cycleIdx = 0;
+
+  // Multi-touch pointer state (drag-to-pan + 2-finger pinch-to-zoom)
+  const pointers = new Map();
+  let movedDist = 0, maxPointers = 0, lastPinchDist = 0, lastPinchMid = null;
 
   $('joinName').value = localStorage.getItem('aot-name') || '';
 
@@ -249,6 +259,10 @@
     onFx(item) {
       item.t0 = (performance.now() - startTime) / 1000;
       fx.push(item); if (fx.length > 35) fx.shift();
+      if (state && state.phase === 'playing' && item.c !== undefined && item.r !== undefined) {
+        const actP = state.players[state.active];
+        if (actP && actP.kind === 'bot') focusTile(item.c, item.r, false);
+      }
       if (hostingNet) try { Net.tell('all', { t: 'fx', item }); } catch {}
     },
     onBanner(text) { showNote(text, 2000); },
@@ -334,14 +348,18 @@
   $('addBotBtn').onclick = () => engine.addBot();
   $('addLocalBtn').onclick = () => engine.addLocalHuman();
   $('hostStartBtn').onclick = () => {
-    selectedUnitId = null; pendingAttack = null; fx = []; panX = 0; panY = 0; zoom = 1.0;
+    selectedUnitId = null; pendingAttack = null; fx = []; lastFocusTurnKey = ''; cycleIdx = 0;
+    zoom = innerWidth < 640 ? 1.05 : 0.85;
     const ok = engine.startMatch({
       size: $('optSize').value,
       biome: $('optBiome').value,
       turnLimit: +$('optTurns').value,
       botSpeed: +$('optBotSpeed').value
     });
-    if (ok) { $('hostLobby').hidden = true; $('gameOver').hidden = true; }
+    if (ok) {
+      $('hostLobby').hidden = true; $('gameOver').hidden = true;
+      focusPlayer(state.active, true);
+    }
   };
   $('lobbyBtn').onclick = () => {
     if (mode !== 'host') return;
@@ -469,6 +487,14 @@
     $('endBtn').disabled = !isMyTurn;
     $('summonBtn').disabled = !isMyTurn;
 
+    const turnKey = `${state.turn}:${state.active}`;
+    if (turnKey !== lastFocusTurnKey) {
+      const snap = lastFocusTurnKey === '';
+      lastFocusTurnKey = turnKey;
+      cycleIdx = 0;
+      focusPlayer(state.active, snap);
+    }
+
     const strip = $('scoreStrip');
     strip.innerHTML = '';
     state.players.forEach((p, i) => {
@@ -560,45 +586,159 @@
     $('drawer').hidden = false;
   }
 
+  // ---- World-Space Isometric Camera + Auto-Focus ----
+  function worldPos(c, r) {
+    return {
+      x: (c - r) * (BASE_TILE_W / 2),
+      y: (c + r) * (BASE_TILE_W / 4)
+    };
+  }
+  function clampCamera() {
+    if (!state) return;
+    const cols = state.cols, rows = state.rows;
+    const minX = -rows * (BASE_TILE_W / 2) - BASE_TILE_W * 0.6;
+    const maxX =  cols * (BASE_TILE_W / 2) + BASE_TILE_W * 0.6;
+    const minY = -BASE_TILE_W * 0.8;
+    const maxY = (cols + rows) * (BASE_TILE_W / 4) + BASE_TILE_W * 0.6;
+    camWorldX = Math.max(minX, Math.min(maxX, camWorldX));
+    camWorldY = Math.max(minY, Math.min(maxY, camWorldY));
+  }
+  function focusTile(c, r, instant = false) {
+    const wp = worldPos(c, r);
+    if (instant) {
+      camWorldX = wp.x; camWorldY = wp.y;
+      targetX = null; targetY = null;
+      clampCamera();
+    } else {
+      targetX = wp.x; targetY = wp.y;
+    }
+  }
+  function focusPlayer(playerIdx, instant = false) {
+    if (!state || !state.tiles.length) return;
+    const units = state.units.filter(u => u.hp > 0 && u.owner === playerIdx);
+    const ready = units.filter(u => !u.moved || !u.attacked);
+    const pick = ready[0] || units[0];
+    if (pick) { focusTile(pick.col, pick.row, instant); return; }
+    for (let r = 0; r < state.rows; r++) {
+      for (let c = 0; c < state.cols; c++) {
+        if (state.tiles[r][c].s === 'P' && state.tiles[r][c].owner === playerIdx) {
+          focusTile(c, r, instant); return;
+        }
+      }
+    }
+    focusTile(state.cols / 2, state.rows / 2, instant);
+  }
+  function cycleNextUnit() {
+    if (!state) return;
+    const ctrl = currentControllerIndex();
+    const owner = ctrl >= 0 ? ctrl : state.active;
+    const units = state.units.filter(u => u.hp > 0 && u.owner === owner);
+    if (!units.length) { focusPlayer(owner, false); return; }
+    const u = units[cycleIdx % units.length];
+    cycleIdx++;
+    if (ctrl >= 0 && owner === state.active) { selectedUnitId = u.id; updateContextButton(); }
+    focusTile(u.col, u.row, false);
+  }
+  function zoomAt(screenX, screenY, newZoom) {
+    const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+    if (Math.abs(clamped - zoom) < 0.001) return;
+    const cx = innerWidth / 2, cy = innerHeight / 2;
+    const wx = camWorldX + (screenX - cx) / zoom;
+    const wy = camWorldY + (screenY - cy) / zoom;
+    zoom = clamped;
+    camWorldX = wx - (screenX - cx) / zoom;
+    camWorldY = wy - (screenY - cy) / zoom;
+    targetX = null; targetY = null;
+    clampCamera();
+  }
+
   $('summonBtn').onclick = () => openSummonDrawer();
   $('closeDrawerBtn').onclick = () => { $('drawer').hidden = true; };
   $('endBtn').onclick = () => { pendingAttack = null; selectedUnitId = null; $('drawer').hidden = true; sendCmd({ cmd: 'end' }); };
-  $('zoomInBtn').onclick = () => { zoom = Math.min(2.2, zoom + 0.25); };
-  $('zoomOutBtn').onclick = () => { zoom = Math.max(0.65, zoom - 0.25); };
+  $('focusBtn').onclick = cycleNextUnit;
+  $('zoomInBtn').onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, zoom * 1.28);
+  $('zoomOutBtn').onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, zoom / 1.28);
 
   const cv = $('cv');
-  function getCam(w, h) {
-    const cols = state ? state.cols : 12, rows = state ? state.rows : 10;
-    const span = (cols + rows) / 2;
-    const tileW = Math.min(104, Math.max(46, (Math.min(w, h * 1.55) * 0.88) / span)) * zoom;
+  function getCam(cssW, cssH) {
+    const tileW = BASE_TILE_W * zoom;
     const tileH = tileW * 0.5;
     return {
       tileW, tileH,
-      originX: w / 2 + panX + ((rows - cols) * tileW) / 4,
-      originY: h / 2 + panY - ((cols + rows) * tileH) / 4 + 14
+      originX: cssW / 2 - camWorldX * zoom,
+      originY: cssH / 2 - camWorldY * zoom
     };
   }
 
-  cv.onpointerdown = e => {
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, px: panX, py: panY };
-    movedDist = 0; cv.setPointerCapture(e.pointerId);
-  };
-  cv.onpointermove = e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    movedDist = Math.hypot(dx, dy);
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    panX = drag.px + dx * dpr; panY = drag.py + dy * dpr;
-  };
-  cv.onpointerup = e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    drag = null;
-    if (movedDist > 12 || !state || state.phase !== 'playing') return;
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    const tile = Game.screenToIso(e.clientX * dpr, e.clientY * dpr, getCam(cv.width, cv.height));
-    if (tile.c < 0 || tile.r < 0 || tile.c >= state.cols || tile.r >= state.rows) return;
-    handleTileTap(tile.c, tile.r);
-  };
+  // ---- Multi-Touch Pan, Pinch-to-Zoom & Tap ----
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      movedDist = 0; maxPointers = 1;
+    } else if (pointers.size === 2) {
+      maxPointers = 2;
+      targetX = null; targetY = null;
+      const [a, b] = [...pointers.values()];
+      lastPinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+      lastPinchMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    }
+  });
+
+  cv.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    const cur = { x: e.clientX, y: e.clientY };
+    pointers.set(e.pointerId, cur);
+
+    if (pointers.size === 1) {
+      const dx = cur.x - prev.x, dy = cur.y - prev.y;
+      movedDist += Math.hypot(dx, dy);
+      if (movedDist > 6) {
+        targetX = null; targetY = null;
+        camWorldX -= dx / zoom;
+        camWorldY -= dy / zoom;
+        clampCamera();
+      }
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      if (lastPinchMid) {
+        camWorldX -= (mid.x - lastPinchMid.x) / zoom;
+        camWorldY -= (mid.y - lastPinchMid.y) / zoom;
+      }
+      if (lastPinchDist > 12 && dist > 12) {
+        zoomAt(mid.x, mid.y, zoom * (dist / lastPinchDist));
+      }
+      lastPinchDist = dist;
+      lastPinchMid = mid;
+      clampCamera();
+    }
+  });
+
+  function onPointerEnd(e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) { lastPinchDist = 0; lastPinchMid = null; }
+    if (pointers.size === 0 && maxPointers === 1 && movedDist <= 10 && state && state.phase === 'playing') {
+      const tile = Game.screenToIso(e.clientX, e.clientY, getCam(innerWidth, innerHeight));
+      if (tile.c >= 0 && tile.r >= 0 && tile.c < state.cols && tile.r < state.rows) {
+        handleTileTap(tile.c, tile.r);
+      }
+    }
+  }
+  cv.addEventListener('pointerup', onPointerEnd);
+  cv.addEventListener('pointercancel', e => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) { lastPinchDist = 0; lastPinchMid = null; }
+  });
+
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+    zoomAt(e.clientX, e.clientY, zoom * factor);
+  }, { passive: false });
 
   function handleTileTap(c, r) {
     const ctrl = currentControllerIndex();
@@ -621,21 +761,37 @@
 
   function frame(now) {
     requestAnimationFrame(frame);
+    // Smooth auto-focus glide (canceled immediately when user pans/pinches)
+    if (targetX !== null && targetY !== null) {
+      const dx = targetX - camWorldX, dy = targetY - camWorldY;
+      if (Math.hypot(dx, dy) < 1.5) {
+        camWorldX = targetX; camWorldY = targetY;
+        targetX = null; targetY = null;
+      } else {
+        camWorldX += dx * 0.14;
+        camWorldY += dy * 0.14;
+      }
+      clampCamera();
+    }
+
     const dpr = Math.min(2, devicePixelRatio || 1);
-    const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
-    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const cssW = innerWidth, cssH = innerHeight;
+    const bw = Math.round(cssW * dpr), bh = Math.round(cssH * dpr);
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
     const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
     if (state && state.phase === 'playing' && state.tiles.length) {
       const ctrl = currentControllerIndex();
       const sel = state.units.find(u => u.id === selectedUnitId && u.hp > 0);
       const moveTiles = ctrl >= 0 && state.active === ctrl && sel && sel.owner === ctrl ? Game.getReachableTiles(state, sel) : null;
       const attackTargets = ctrl >= 0 && state.active === ctrl && sel && sel.owner === ctrl ? Game.getAttackTargets(state, sel) : null;
-      Game.drawBoard(ctx, w, h, state, getCam(w, h), (now - startTime) / 1000, {
+      Game.drawBoard(ctx, cssW, cssH, state, getCam(cssW, cssH), (now - startTime) / 1000, {
         showGrid: true, showHp: true, animate: true,
         selectedId: selectedUnitId, moveTiles, attackTargets, fx
       });
     } else {
-      ctx.fillStyle = '#121820'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#121820'; ctx.fillRect(0, 0, cssW, cssH);
     }
   }
   requestAnimationFrame(frame);
