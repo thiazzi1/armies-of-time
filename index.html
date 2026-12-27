@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+<title>Armies of Time — Phone</title>
+<style>
+  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #141b16; color: #f8fafc; font: 16px system-ui, -apple-system, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  .overlay { position: fixed; inset: 0; padding: 20px; background: #121820; overflow-y: auto; z-index: 30; }
+  input { width: 100%; padding: 14px; font: 700 18px system-ui, sans-serif; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: #0b1118; color: #fff; margin: 8px 0 12px; -webkit-user-select: text; user-select: text; }
+  button { min-height: 48px; padding: 12px 16px; border: 0; border-radius: 12px; font: 700 15px system-ui, sans-serif; color: #fff; background: #2563eb; cursor: pointer; touch-action: manipulation; }
+  button.sec { background: #1e293b; border: 1px solid rgba(255,255,255,0.18); }
+  button.gold { background: #d97706; }
+  button.green { background: #059669; }
+  button.danger { background: #dc2626; }
+  button:disabled { opacity: 0.42; }
+  .chipGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 16px; }
+  .chip { min-height: 48px; background: #1e293b; border: 2px solid transparent; border-radius: 10px; padding: 8px; font-weight: 700; color: #e2e8f0; }
+  .chip.active { border-color: #facc15; background: #0f172a; }
+  #topHud { position: fixed; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 6px; z-index: 15; pointer-events: none; }
+  #topHud .pill { background: rgba(10,16,24,0.88); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; pointer-events: auto; }
+  #note { position: fixed; top: 46px; left: 0; right: 0; text-align: center; font-weight: 700; color: #facc15; z-index: 16; pointer-events: none; text-shadow: 0 2px 6px #000; }
+  #zoomBar { position: fixed; right: 10px; bottom: 84px; display: flex; flex-direction: column; gap: 6px; z-index: 15; }
+  #zoomBar button { width: 48px; min-height: 48px; padding: 0; font-size: 22px; background: rgba(15,23,42,0.88); border: 1px solid rgba(255,255,255,0.2); }
+  #bottomBar { position: fixed; left: 8px; right: 8px; bottom: max(10px, env(safe-area-inset-bottom)); display: flex; gap: 8px; z-index: 15; }
+  #bottomBar button { flex: 1; }
+  #previewBox { position: fixed; left: 10px; right: 68px; bottom: 84px; background: rgba(10,16,24,0.92); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 10px 12px; z-index: 16; font-size: 13px; }
+  #drawer { position: fixed; left: 0; right: 0; bottom: 0; max-height: 68vh; background: #0f172a; border-top: 2px solid #38bdf8; border-radius: 18px 18px 0 0; padding: 14px; overflow-y: auto; z-index: 25; }
+  .unitBtn { display: flex; justify-content: space-between; align-items: center; width: 100%; background: #1e293b; border: 1px solid rgba(255,255,255,0.12); margin-bottom: 8px; text-align: left; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="topHud" hidden>
+  <div class="pill" id="mePill">Waiting…</div>
+  <div class="pill" id="turnPill">Turn 1</div>
+</div>
+<div id="note"></div>
+
+<div id="zoomBar" hidden>
+  <button id="zoomInBtn">+</button>
+  <button id="zoomOutBtn">−</button>
+</div>
+
+<div id="previewBox" hidden></div>
+
+<div id="bottomBar" hidden>
+  <button class="sec" id="summonBtn">Summon</button>
+  <button class="green" id="actionBtn" hidden>Action</button>
+  <button class="gold" id="endBtn">End Turn</button>
+</div>
+
+<!-- TIME PORTAL SUMMON DRAWER -->
+<div id="drawer" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <b id="drawerTitle">Summon from Time Portal</b>
+    <button class="sec" style="min-height:40px;padding:6px 12px;" id="closeDrawerBtn">Close</button>
+  </div>
+  <div id="summonList"></div>
+</div>
+
+<!-- JOIN MENU -->
+<div class="overlay" id="menu">
+  <h1 style="margin:6px 0 4px;">Armies of Time</h1>
+  <div style="color:#94a3b8;font-size:14px;margin-bottom:12px;">3-Faction Isometric Strategy · Phone Controller</div>
+  <label style="font-size:13px;color:#cbd5e1;">Your Name</label>
+  <input id="name" maxlength="12" placeholder="Player" />
+  <div id="games" style="color:#facc15;font-weight:600;">Looking for the big screen…</div>
+</div>
+
+<!-- LOBBY PICKER -->
+<div class="overlay" id="lobbyWait" hidden>
+  <h2 style="margin:4px 0 6px;">Ready on the TV</h2>
+  <div style="color:#94a3b8;font-size:14px;margin-bottom:14px;">Pick your faction and team ring color. You can pick the same faction as someone else!</div>
+  <div style="font-weight:700;font-size:14px;">Faction</div>
+  <div class="chipGrid" id="factionChips"></div>
+  <div style="font-weight:700;font-size:14px;">Team Ring Color</div>
+  <div class="chipGrid" id="colorChips"></div>
+  <div style="margin-top:16px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.06);font-size:14px;color:#cbd5e1;">
+    Waiting for the host to press <b>Start Match</b> on the TV…
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="net.js"></script>
+<script src="game.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  let me = -1, lastNo = 0;
+  let state = null;
+  let selectedUnitId = null;
+  let selectedPortal = null;
+  let pendingAttack = null;
+  let fx = [];
+
+  // Camera pan/zoom state
+  let panX = 0, panY = 0, zoom = 1.0;
+  let drag = null, movedDist = 0;
+
+  $('name').value = localStorage.getItem('aot-name') || '';
+
+  // Build faction & ring pickers
+  const fGrid = $('factionChips');
+  Object.values(Game.FACTIONS).forEach(f => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.dataset.faction = f.id;
+    b.textContent = f.name;
+    b.onclick = () => Net.input({ cmd: 'config', faction: f.id }, true);
+    fGrid.appendChild(b);
+  });
+  const cGrid = $('colorChips');
+  Game.RING_ORDER.forEach(ck => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.dataset.color = ck;
+    b.textContent = Game.RING_COLORS[ck].label;
+    b.style.borderBottom = `4px solid ${Game.RING_COLORS[ck].mid}`;
+    b.onclick = () => Net.input({ cmd: 'config', color: ck }, true);
+    cGrid.appendChild(b);
+  });
+
+  // Auto-discover TV hosts
+  Net.find(list => {
+    if (me >= 0) return;
+    $('games').innerHTML = '';
+    if (!list.length) { $('games').textContent = 'Looking for the big screen…'; return; }
+    for (const g of list) {
+      const b = document.createElement('button');
+      b.style.width = '100%';
+      b.textContent = `Join (${g.players} of ${g.max} phones in)`;
+      b.onclick = () => {
+        const name = $('name').value.trim() || 'Player';
+        localStorage.setItem('aot-name', name);
+        $('games').textContent = 'Joining…';
+        Net.join(g.slot, name, hooks);
+      };
+      $('games').appendChild(b);
+    }
+  });
+
+  function unpackState(m) {
+    return {
+      phase: m.phase,
+      biome: m.biome,
+      turn: m.turn,
+      turnLimit: m.turnLimit,
+      active: m.active,
+      cols: m.cols,
+      rows: m.rows,
+      tiles: m.tiles.map(row => row.map(([t, s, owner, cap, bones]) => ({ t, s: s || null, owner, cap, bones: !!bones }))),
+      players: m.players.map(([name, faction, color, bot, away, mp, vp, favour], n) => ({ n, name, faction, color, bot: !!bot, away: !!away, mp, vp, favour })),
+      units: m.units.map(([id, owner, defId, col, row, hp, maxHp, moved, attacked, paralyzed, boost, deployed]) => ({
+        id, owner, defId, col, row, hp, maxHp, moved: !!moved, attacked: !!attacked, paralyzed: !!paralyzed, boost, deployed: !!deployed
+      }))
+    };
+  }
+
+  const hooks = {
+    in(n) {
+      me = n;
+      $('menu').hidden = true;
+      $('lobbyWait').hidden = false;
+      if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
+    },
+    full() { $('games').textContent = 'That game is full (3 phones max).'; },
+    quiet(q) { $('note').textContent = q ? 'Reconnecting…' : ''; },
+    msg(m) {
+      if (m.t === 'fx' && m.item) {
+        m.item.t0 = (performance.now() - startTime) / 1000;
+        fx.push(m.item);
+        if (fx.length > 30) fx.shift();
+        if (navigator.vibrate) navigator.vibrate(25);
+        return;
+      }
+      if (m.t !== 'state' || m.no < lastNo) return;
+      lastNo = m.no;
+      state = unpackState(m);
+      syncUI();
+    }
+  };
+
+  function syncUI() {
+    if (!state) return;
+    const myP = state.players[me];
+    if (state.phase === 'lobby') {
+      $('lobbyWait').hidden = false;
+      $('topHud').hidden = true;
+      $('bottomBar').hidden = true;
+      $('zoomBar').hidden = true;
+      $('drawer').hidden = true;
+      if (myP) {
+        document.querySelectorAll('#factionChips .chip').forEach(el => el.classList.toggle('active', el.dataset.faction === myP.faction));
+        document.querySelectorAll('#colorChips .chip').forEach(el => el.classList.toggle('active', el.dataset.color === myP.color));
+      }
+      return;
+    }
+
+    $('lobbyWait').hidden = true;
+    $('topHud').hidden = false;
+    $('bottomBar').hidden = false;
+    $('zoomBar').hidden = false;
+
+    const isMyTurn = state.active === me;
+    if (myP) {
+      $('mePill').textContent = `${Game.FACTIONS[myP.faction].badge} · ${myP.mp} MP · Lv ${myP.favour} · ${myP.vp} VP`;
+      $('mePill').style.borderLeft = `4px solid ${Game.RING_COLORS[myP.color].mid}`;
+    }
+    const actP = state.players[state.active];
+    $('turnPill').textContent = isMyTurn ? 'YOUR TURN' : `T${state.turn} · ${actP ? actP.name : ''}`;
+    $('turnPill').style.color = isMyTurn ? '#facc15' : '#cbd5e1';
+    $('endBtn').disabled = !isMyTurn;
+    $('summonBtn').disabled = !isMyTurn;
+    updateContextButton();
+  }
+
+  function unitAt(c, r) { return state && state.units.find(u => u.hp > 0 && u.col === c && u.row === r); }
+
+  function updateContextButton() {
+    const btn = $('actionBtn');
+    const prev = $('previewBox');
+    btn.hidden = true;
+    if (!state || state.active !== me) { prev.hidden = true; return; }
+
+    if (pendingAttack) {
+      const atk = state.units.find(u => u.id === pendingAttack.atk);
+      const def = state.units.find(u => u.id === pendingAttack.def);
+      if (atk && def && Game.canAttack(state, atk, def)) {
+        const res = Game.computeCombat(state, atk, def);
+        prev.hidden = false;
+        prev.innerHTML = res.convert
+          ? `<b>HIJACK / CONVERT</b> ${Game.UNITS[def.defId].name}! Frogman sacrifices itself.`
+          : `<b>${Game.UNITS[atk.defId].name}</b> → ${Game.UNITS[def.defId].name}: Deal <b>${res.atkDmg}</b> (${Math.round(res.atkMult*100)}%) · Take <b>${res.defDmg}</b>`;
+        btn.hidden = false;
+        btn.className = 'danger';
+        btn.textContent = 'Attack!';
+        btn.onclick = () => {
+          Net.input({ cmd: 'attack', atk: atk.id, def: def.id }, true);
+          pendingAttack = null; prev.hidden = true;
+        };
+        return;
+      }
+      pendingAttack = null;
+    }
+
+    const sel = state.units.find(u => u.id === selectedUnitId && u.hp > 0);
+    if (!sel || sel.owner !== me || sel.attacked || sel.paralyzed) { prev.hidden = true; return; }
+    const def = Game.UNITS[sel.defId];
+    const tile = state.tiles[sel.row][sel.col];
+    prev.hidden = false;
+    prev.innerHTML = `<b>${def.name}</b> · ${sel.hp}/${sel.maxHp} HP · ${def.cls} · ${def.desc}`;
+
+    if (def.capture && tile.s && tile.owner !== me) {
+      btn.hidden = false; btn.className = 'green'; btn.textContent = `Capture (-${sel.hp})`;
+      btn.onclick = () => Net.input({ cmd: 'capture', id: sel.id }, true);
+    } else if (def.openPortal && tile.t === 'O' && !tile.s) {
+      btn.hidden = false; btn.className = 'green'; btn.textContent = 'Open Portal';
+      btn.onclick = () => Net.input({ cmd: 'ability', id: sel.id }, true);
+    } else if (def.rally) {
+      btn.hidden = false; btn.className = 'green'; btn.textContent = 'Rally';
+      btn.onclick = () => Net.input({ cmd: 'ability', id: sel.id }, true);
+    } else if (def.boost) {
+      btn.hidden = false; btn.className = 'green'; btn.textContent = 'Boost +5';
+      btn.onclick = () => Net.input({ cmd: 'ability', id: sel.id }, true);
+    } else if (def.deployable && !sel.deployed) {
+      btn.hidden = false; btn.className = 'green'; btn.textContent = 'Deploy';
+      btn.onclick = () => Net.input({ cmd: 'ability', id: sel.id }, true);
+    } else if (def.plant) {
+      btn.hidden = false; btn.className = 'danger'; btn.textContent = 'Wither';
+      btn.onclick = () => Net.input({ cmd: 'ability', id: sel.id }, true);
+    }
+  }
+
+  function openSummonDrawer(pc, pr) {
+    if (!state || state.active !== me) return;
+    const p = state.players[me];
+    let portal = (pc !== undefined) ? { c: pc, r: pr } : null;
+    if (!portal) {
+      for (let r = 0; r < state.rows; r++) for (let c = 0; c < state.cols; c++) {
+        if (state.tiles[r][c].s === 'P' && state.tiles[r][c].owner === me) { portal = { c, r }; break; }
+      }
+    }
+    if (!portal) return;
+    selectedPortal = portal;
+    const list = $('summonList');
+    list.innerHTML = '';
+    $('drawerTitle').textContent = `${Game.FACTIONS[p.faction].name} Portal · ${p.mp} MP · Lv ${p.favour}`;
+    Game.getFactionUnits(p.faction).filter(d => !d.unbuyable).sort((a, b) => a.lv - b.lv || a.mp - b.mp).forEach(d => {
+      const locked = d.lv > p.favour;
+      const canBuy = !locked && p.mp >= d.mp;
+      const b = document.createElement('button');
+      b.className = 'unitBtn';
+      b.disabled = !canBuy;
+      b.innerHTML = `<div><b>${d.name}</b> <small style="color:#94a3b8;">Lv${d.lv} ${d.cls}</small><br><small style="color:#cbd5e1;">${d.hp}HP · Spd${d.spd} · Rng${d.rngMin}${d.rngMax>d.rngMin?'–'+d.rngMax:''}</small></div><b>${locked ? 'Lv '+d.lv : d.mp+' MP'}</b>`;
+      b.onclick = () => {
+        Net.input({ cmd: 'summon', c: selectedPortal.c, r: selectedPortal.r, defId: d.id }, true);
+        $('drawer').hidden = true;
+      };
+      list.appendChild(b);
+    });
+    $('drawer').hidden = false;
+  }
+
+  $('summonBtn').onclick = () => openSummonDrawer();
+  $('closeDrawerBtn').onclick = () => { $('drawer').hidden = true; };
+  $('endBtn').onclick = () => { pendingAttack = null; $('drawer').hidden = true; Net.input({ cmd: 'end' }, true); };
+  $('zoomInBtn').onclick = () => { zoom = Math.min(2.2, zoom + 0.25); };
+  $('zoomOutBtn').onclick = () => { zoom = Math.max(0.65, zoom - 0.25); };
+
+  // Canvas input (pan + tap)
+  const cv = $('cv');
+  function getCam(w, h) {
+    const span = ((state ? state.cols : 12) + (state ? state.rows : 10)) / 2;
+    const tileW = Math.min(100, Math.max(46, (Math.min(w, h * 1.6) * 0.9) / span)) * zoom;
+    const tileH = tileW * 0.5;
+    return {
+      tileW, tileH,
+      originX: w / 2 + panX + (((state ? state.rows : 10) - (state ? state.cols : 12)) * tileW) / 4,
+      originY: h / 2 + panY - (((state ? state.cols : 12) + (state ? state.rows : 10)) * tileH) / 4
+    };
+  }
+
+  cv.onpointerdown = e => {
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, px: panX, py: panY };
+    movedDist = 0;
+    cv.setPointerCapture(e.pointerId);
+  };
+  cv.onpointermove = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    movedDist = Math.hypot(dx, dy);
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    panX = drag.px + dx * dpr;
+    panY = drag.py + dy * dpr;
+  };
+  cv.onpointerup = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    if (movedDist > 12 || !state || state.phase !== 'playing') return;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const cam = getCam(cv.width, cv.height);
+    const tile = Game.screenToIso(e.clientX * dpr, e.clientY * dpr, cam);
+    if (tile.c < 0 || tile.r < 0 || tile.c >= state.cols || tile.r >= state.rows) return;
+    handleTileTap(tile.c, tile.r);
+  };
+
+  function handleTileTap(c, r) {
+    const clicked = unitAt(c, r);
+    const sel = state.units.find(u => u.id === selectedUnitId && u.hp > 0);
+    if (state.active === me && sel && sel.owner === me) {
+      if (clicked && clicked.owner !== me && Game.canAttack(state, sel, clicked)) {
+        pendingAttack = { atk: sel.id, def: clicked.id };
+        updateContextButton();
+        return;
+      }
+      if (!clicked && !sel.moved && Game.getReachableTiles(state, sel).has(c + ',' + r)) {
+        Net.input({ cmd: 'move', id: sel.id, c, r }, true);
+        pendingAttack = null;
+        return;
+      }
+    }
+    pendingAttack = null;
+    if (clicked && clicked.owner === me) {
+      selectedUnitId = clicked.id;
+    } else if (!clicked && state.tiles[r][c].s === 'P' && state.tiles[r][c].owner === me) {
+      openSummonDrawer(c, r);
+    } else {
+      selectedUnitId = null;
+    }
+    updateContextButton();
+  }
+
+  const startTime = performance.now();
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const ctx = cv.getContext('2d');
+    if (state && state.phase === 'playing' && state.tiles.length) {
+      const cam = getCam(w, h);
+      const sel = state.units.find(u => u.id === selectedUnitId && u.hp > 0);
+      const moveTiles = state.active === me && sel && sel.owner === me ? Game.getReachableTiles(state, sel) : null;
+      const attackTargets = state.active === me && sel && sel.owner === me ? Game.getAttackTargets(state, sel) : null;
+      Game.drawBoard(ctx, w, h, state, cam, (now - startTime) / 1000, {
+        showGrid: true, showHp: true, animate: true,
+        selectedId: selectedUnitId, moveTiles, attackTargets, fx
+      });
+    } else {
+      ctx.fillStyle = '#121820';
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
