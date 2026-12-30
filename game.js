@@ -99,58 +99,58 @@
   // =========================================================================
   const UNITS = {
     // --- AMERICA (Zamorak mechanics) ---
-    us_pilgrim:      { id: 'us_pilgrim',      faction: 'america', core: true,  role: 'barbarian',  name: 'Pilgrim Pioneer',       era: '1620s', cls: 'Skirmish', lv: 1, mp: 50,  hp: 5,  spd: 6, rngMin: 1, rngMax: 1, scale: 0.72, capture: true, desc: 'Captures structures.' },
-    us_general:      { id: 'us_general',      faction: 'america', core: true,  role: 'chieftain',  name: 'Founding General',      era: '1776',  cls: 'Skirmish', lv: 0, mp: 0,   hp: 10, spd: 6, rngMin: 1, rngMax: 1, scale: 0.98, capture: true, unbuyable: true, desc: 'Starting heavy capturer.' },
-    us_sharpshooter: { id: 'us_sharpshooter', faction: 'america', core: true,  role: 'spearwoman', name: 'Frontier Sharpshooter', era: '1880s', cls: 'Ranger',   lv: 3, mp: 125, hp: 7,  spd: 6, rngMin: 2, rngMax: 3, scale: 0.82, capture: true, desc: 'Ranged structure capturer.' },
-    us_chrono:       { id: 'us_chrono',       faction: 'america', core: true,  role: 'portalmage', name: 'Chrono-Inventor',       era: '1940s', cls: 'Helper',   lv: 5, mp: 200, hp: 5,  spd: 7, rngMin: 1, rngMax: 1, scale: 0.78, openPortal: true, desc: 'Opens a new Portal on open ground.' },
+    us_pilgrim:      { id: 'us_pilgrim',      faction: 'america', core: true,  role: 'barbarian',  name: 'Pilgrim Pioneer',       era: '1620s', cls: 'Skirmish', lv: 1, mp: 50,  hp: 5,  spd: 6, rngMin: 1, rngMax: 1, scale: 0.72, capture: true, desc: 'Claims buildings for liberty & aggressively modest hats.' },
+    us_general:      { id: 'us_general',      faction: 'america', core: true,  role: 'chieftain',  name: 'Founding General',      era: '1776',  cls: 'Skirmish', lv: 0, mp: 0,   hp: 10, spd: 6, rngMin: 1, rngMax: 1, scale: 0.98, capture: true, unbuyable: true, desc: 'Crosses frozen rivers on Turn 1. Heavy starting capturer.' },
+    us_sharpshooter: { id: 'us_sharpshooter', faction: 'america', core: true,  role: 'spearwoman', name: 'Frontier Sharpshooter', era: '1880s', cls: 'Ranger',   lv: 3, mp: 125, hp: 7,  spd: 6, rngMin: 2, rngMax: 3, scale: 0.82, capture: true, desc: 'Shoots a dime at 30 paces—and claims buildings from afar.' },
+    us_chrono:       { id: 'us_chrono',       faction: 'america', core: true,  role: 'portalmage', name: 'Chrono-Inventor',       era: '1940s', cls: 'Helper',   lv: 5, mp: 200, hp: 5,  spd: 7, rngMin: 1, rngMax: 1, scale: 0.78, openPortal: true, desc: '1.21 gigawatts! Tears open a new Time Portal on open ground.' },
 
-    us_brave:        { id: 'us_brave',        faction: 'america', core: false, name: 'Native Brave',        era: '1500s',  cls: 'Warrior',  lv: 1, mp: 100, hp: 10, spd: 6, rngMin: 1, rngMax: 1, scale: 0.90, desc: 'Fast early Warrior.' },
-    us_volunteer:    { id: 'us_volunteer',    faction: 'america', core: false, name: 'Union Volunteer',     era: '1863',   cls: 'Skirmish', lv: 1, mp: 100, hp: 15, spd: 5, rngMin: 1, rngMax: 1, scale: 0.94, decay: 1, desc: 'Loses 1 HP/turn unless rallied.' },
-    us_medic:        { id: 'us_medic',        faction: 'america', core: false, name: 'Field Medic',         era: '1863',   cls: 'Helper',   lv: 1, mp: 150, hp: 10, spd: 6, rngMin: 1, rngMax: 1, scale: 0.90, rally: true, desc: 'Rallies bones into Volunteers & heals them.' },
-    us_gunslinger:   { id: 'us_gunslinger',   faction: 'america', core: false, name: 'Gunslinger',          era: '1875',   cls: 'Ranger',   lv: 2, mp: 200, hp: 20, spd: 6, rngMin: 2, rngMax: 3, scale: 1.02, desc: 'Mid-range anti-air/mage shooter.' },
-    us_mobster:      { id: 'us_mobster',      faction: 'america', core: false, name: 'Mobster',             era: '1928',   cls: 'Warrior',  lv: 2, mp: 250, hp: 25, spd: 5, rngMin: 1, rngMax: 1, scale: 1.06, desc: 'Tough frontline street bruiser.' },
-    us_sunpriest:    { id: 'us_sunpriest',    faction: 'america', core: false, name: 'Mayan Sun Priest',    era: '600 AD', cls: 'Mage',     lv: 3, mp: 250, hp: 20, spd: 3, rngMin: 3, rngMax: 5, scale: 1.10, desc: 'Long-range solar magic.' },
-    us_roughrider:   { id: 'us_roughrider',   faction: 'america', core: false, name: 'Rough Rider',         era: '1898',   cls: 'Skirmish', lv: 3, mp: 350, hp: 30, spd: 8, rngMin: 1, rngMax: 1, scale: 1.26, desc: 'Fast heavy cavalry flanker.' },
-    us_frogman:      { id: 'us_frogman',      faction: 'america', core: false, name: 'SEAL Frogman',        era: '1980s',  cls: 'Skirmish', lv: 3, mp: 100, hp: 10, spd: 3, rngMin: 1, rngMax: 1, scale: 0.90, amphib: true, convert: true, desc: 'Amphibious; sacrifices self to convert HP ≤ own.' },
-    us_supersoldier: { id: 'us_supersoldier', faction: 'america', core: false, name: 'Liberty Supersoldier', era: '2085',  cls: 'Warrior',  lv: 4, mp: 450, hp: 50, spd: 4, rngMin: 1, rngMax: 1, scale: 1.46, desc: '50-HP exo-armor juggernaut.' },
-    us_mustang:      { id: 'us_mustang',      faction: 'america', core: false, name: 'P-51 Mustang',        era: '1944',   cls: 'Flying',   lv: 4, mp: 600, hp: 30, spd: 6, rngMin: 1, rngMax: 3, scale: 1.42, desc: 'Flying ranged fighter; ignores LOS.' },
-    us_flametank:    { id: 'us_flametank',    faction: 'america', core: false, name: 'M67 Flame Tank',      era: '1965',   cls: 'Titan',    lv: 5, mp: 750, hp: 50, spd: 3, rngMin: 1, rngMax: 1, scale: 1.65, titanBurn: true, desc: 'Titan; burns Forest tiles to Open.' },
+    us_brave:        { id: 'us_brave',        faction: 'america', core: false, name: 'Native Brave',        era: '1500s',  cls: 'Warrior',  lv: 1, mp: 100, hp: 10, spd: 6, rngMin: 1, rngMax: 1, scale: 0.90, desc: 'Tomahawk first, ask questions never. Swift early Warrior.' },
+    us_volunteer:    { id: 'us_volunteer',    faction: 'america', core: false, name: 'Union Volunteer',     era: '1863',   cls: 'Skirmish', lv: 1, mp: 100, hp: 15, spd: 5, rngMin: 1, rngMax: 1, scale: 0.94, decay: 1, desc: 'Punches way above 100 MP, loses 1 HP/turn unless rallied.' },
+    us_medic:        { id: 'us_medic',        faction: 'america', core: false, name: 'Field Medic',         era: '1863',   cls: 'Helper',   lv: 1, mp: 150, hp: 10, spd: 6, rngMin: 1, rngMax: 1, scale: 0.90, rally: true, desc: 'Patches Volunteers to full & rallies fresh ones from fallen bones.' },
+    us_gunslinger:   { id: 'us_gunslinger',   faction: 'america', core: false, name: 'Gunslinger',          era: '1875',   cls: 'Ranger',   lv: 2, mp: 200, hp: 20, spd: 6, rngMin: 2, rngMax: 3, scale: 1.02, desc: 'Six bullets, zero mercy. Drops mages & aircraft at mid-range.' },
+    us_mobster:      { id: 'us_mobster',      faction: 'america', core: false, name: 'Mobster',             era: '1928',   cls: 'Warrior',  lv: 2, mp: 250, hp: 25, spd: 5, rngMin: 1, rngMax: 1, scale: 1.06, desc: 'Makes enemy frontliners an offer they can’t walk away from.' },
+    us_sunpriest:    { id: 'us_sunpriest',    faction: 'america', core: false, name: 'Mayan Sun Priest',    era: '600 AD', cls: 'Mage',     lv: 3, mp: 250, hp: 20, spd: 3, rngMin: 3, rngMax: 5, scale: 1.12, desc: '600 AD solar wrath from afar—melts heavy armor & planes alike.' },
+    us_roughrider:   { id: 'us_roughrider',   faction: 'america', core: false, name: 'Rough Rider',         era: '1898',   cls: 'Skirmish', lv: 3, mp: 350, hp: 30, spd: 8, rngMin: 1, rngMax: 1, scale: 1.28, desc: 'Bully! Charges 8 tiles straight up any hill that dares exist.' },
+    us_frogman:      { id: 'us_frogman',      faction: 'america', core: false, name: 'SEAL Frogman',        era: '1980s',  cls: 'Skirmish', lv: 3, mp: 100, hp: 10, spd: 3, rngMin: 1, rngMax: 1, scale: 0.90, amphib: true, convert: true, desc: 'Amphibious ghost. Sacrifices self to hijack any foe with HP ≤ own.' },
+    us_supersoldier: { id: 'us_supersoldier', faction: 'america', core: false, name: 'Liberty Supersoldier', era: '2085',  cls: 'Warrior',  lv: 4, mp: 450, hp: 50, spd: 4, rngMin: 1, rngMax: 1, scale: 1.46, desc: '50 HP of star-spangled titanium, hex shields & pure overkill.' },
+    us_mustang:      { id: 'us_mustang',      faction: 'america', core: false, name: 'P-51 Mustang',        era: '1944',   cls: 'Flying',   lv: 4, mp: 600, hp: 30, spd: 6, rngMin: 1, rngMax: 3, scale: 1.44, desc: 'Air superiority in D-Day stripes. Ignores cover & strafes Rng 1–3.' },
+    us_flametank:    { id: 'us_flametank',    faction: 'america', core: false, name: 'M67 Flame Tank',      era: '1965',   cls: 'Titan',    lv: 5, mp: 750, hp: 50, spd: 3, rngMin: 1, rngMax: 1, scale: 1.65, titanBurn: true, desc: 'Titan. Turns dense forests into freshly barbecued open plains.' },
 
     // --- RUSSIA (Bandos mechanics) ---
-    ru_cossack_scout:{ id: 'ru_cossack_scout',faction: 'russia',  core: true,  role: 'barbarian',  name: 'Cossack Scout',       era: '1700s', cls: 'Skirmish', lv: 1, mp: 50,  hp: 5,  spd: 6, rngMin: 1, rngMax: 1, scale: 0.72, capture: true, desc: 'Captures structures.' },
-    ru_boyar:        { id: 'ru_boyar',        faction: 'russia',  core: true,  role: 'chieftain',  name: 'Boyar Commander',     era: '1550s', cls: 'Skirmish', lv: 0, mp: 0,   hp: 10, spd: 6, rngMin: 1, rngMax: 1, scale: 0.98, capture: true, unbuyable: true, desc: 'Starting heavy capturer.' },
-    ru_sniper:       { id: 'ru_sniper',       faction: 'russia',  core: true,  role: 'spearwoman', name: 'White Death Sniper',  era: '1942',  cls: 'Ranger',   lv: 3, mp: 125, hp: 7,  spd: 6, rngMin: 2, rngMax: 3, scale: 0.82, capture: true, desc: 'Ranged structure capturer.' },
-    ru_cosmonaut:    { id: 'ru_cosmonaut',    faction: 'russia',  core: true,  role: 'portalmage', name: 'Cosmonaut Pioneer',   era: '1961',  cls: 'Helper',   lv: 5, mp: 200, hp: 5,  spd: 7, rngMin: 1, rngMax: 1, scale: 0.78, openPortal: true, desc: 'Opens a new Portal on open ground.' },
+    ru_cossack_scout:{ id: 'ru_cossack_scout',faction: 'russia',  core: true,  role: 'barbarian',  name: 'Cossack Scout',       era: '1700s', cls: 'Skirmish', lv: 1, mp: 50,  hp: 5,  spd: 6, rngMin: 1, rngMax: 1, scale: 0.72, capture: true, desc: 'Claims structures fast—mostly to see what’s inside.' },
+    ru_boyar:        { id: 'ru_boyar',        faction: 'russia',  core: true,  role: 'chieftain',  name: 'Boyar Commander',     era: '1550s', cls: 'Skirmish', lv: 0, mp: 0,   hp: 10, spd: 6, rngMin: 1, rngMax: 1, scale: 0.98, capture: true, unbuyable: true, desc: 'More fur hat than man. Heavy starting capturer.' },
+    ru_sniper:       { id: 'ru_sniper',       faction: 'russia',  core: true,  role: 'spearwoman', name: 'White Death Sniper',  era: '1942',  cls: 'Ranger',   lv: 3, mp: 125, hp: 7,  spd: 6, rngMin: 2, rngMax: 3, scale: 0.82, capture: true, desc: 'A snowdrift with a scope. Claims buildings from downrange.' },
+    ru_cosmonaut:    { id: 'ru_cosmonaut',    faction: 'russia',  core: true,  role: 'portalmage', name: 'Cosmonaut Pioneer',   era: '1961',  cls: 'Helper',   lv: 5, mp: 200, hp: 5,  spd: 7, rngMin: 1, rngMax: 1, scale: 0.78, openPortal: true, desc: 'Pioneers a brand-new Time Portal straight onto open ground.' },
 
-    ru_levy:         { id: 'ru_levy',         faction: 'russia',  core: false, name: 'Peasant Levy',        era: '1240s',  cls: 'Warrior',  lv: 1, mp: 50,  hp: 5,  spd: 5, rngMin: 1, rngMax: 1, scale: 0.76, desc: 'Ultra-cheap meat shield.' },
-    ru_shaman:       { id: 'ru_shaman',       faction: 'russia',  core: false, name: 'Frost Shaman',        era: '900 AD', cls: 'Helper',   lv: 1, mp: 150, hp: 10, spd: 5, rngMin: 1, rngMax: 1, scale: 0.92, confuseAura: 2, desc: 'Aura (2t): negates enemy terrain def.' },
-    ru_varangian:    { id: 'ru_varangian',    faction: 'russia',  core: false, name: 'Varangian Guard',     era: '980 AD', cls: 'Warrior',  lv: 1, mp: 175, hp: 20, spd: 3, rngMin: 1, rngMax: 1, scale: 1.02, desc: 'Sturdy slow Lv1 Warrior.' },
-    ru_streltsy:     { id: 'ru_streltsy',     faction: 'russia',  core: false, name: 'Streltsy Musketeer',  era: '1650s',  cls: 'Warrior',  lv: 2, mp: 225, hp: 25, spd: 4, rngMin: 1, rngMax: 1, scale: 1.04, desc: 'Halberd-armed frontline guard.' },
-    ru_flak:         { id: 'ru_flak',         faction: 'russia',  core: false, name: 'AA Flak Crew',        era: '1943',   cls: 'Warrior',  lv: 2, mp: 150, hp: 15, spd: 6, rngMin: 1, rngMax: 1, scale: 0.94, antiAir: true, desc: 'Ground Warrior that intercepts Flyers.' },
-    ru_katyusha:     { id: 'ru_katyusha',     faction: 'russia',  core: false, name: 'Katyusha Battery',    era: '1944',   cls: 'Warrior',  lv: 3, mp: 500, hp: 40, spd: 3, rngMin: 1, rngMax: 1, scale: 1.38, paralyzeAura: 2, desc: 'Aura (2t): paralyzes enemies.' },
-    ru_hussar:       { id: 'ru_hussar',       faction: 'russia',  core: false, name: 'Imperial Hussar',     era: '1812',   cls: 'Warrior',  lv: 3, mp: 200, hp: 20, spd: 7, rngMin: 1, rngMax: 1, scale: 1.18, desc: 'Fastest Warrior (Spd 7).' },
-    ru_blizzard:     { id: 'ru_blizzard',     faction: 'russia',  core: false, name: 'Blizzard Mystic',     era: '1100s',  cls: 'Helper',   lv: 3, mp: 300, hp: 20, spd: 3, rngMin: 1, rngMax: 1, scale: 1.02, fogAura: 2, desc: 'Fog (2t): blocks ranged & magic.' },
-    ru_t34:          { id: 'ru_t34',          faction: 'russia',  core: false, name: 'T-34 Tank',           era: '1943',   cls: 'Warrior',  lv: 4, mp: 275, hp: 30, spd: 5, rngMin: 1, rngMax: 1, scale: 1.34, desc: 'Efficient frontline armor.' },
-    ru_pt76:         { id: 'ru_pt76',         faction: 'russia',  core: false, name: 'PT-76 Amphib Tank',   era: '1955',   cls: 'Warrior',  lv: 4, mp: 300, hp: 30, spd: 4, rngMin: 1, rngMax: 1, scale: 1.30, amphib: true, desc: 'Amphibious heavy tank.' },
-    ru_tsarmech:     { id: 'ru_tsarmech',     faction: 'russia',  core: false, name: 'Tsar-Mech',           era: '2090',   cls: 'Titan',    lv: 5, mp: 800, hp: 55, spd: 3, rngMin: 1, rngMax: 1, scale: 1.68, titanSmash: true, desc: 'Titan (55 HP); smashes Mountains.' },
+    ru_levy:         { id: 'ru_levy',         faction: 'russia',  core: false, name: 'Peasant Levy',        era: '1240s',  cls: 'Warrior',  lv: 1, mp: 50,  hp: 5,  spd: 5, rngMin: 1, rngMax: 1, scale: 0.76, desc: 'Costs 50 MP and a pitchfork. Surprisingly keen meat shield.' },
+    ru_shaman:       { id: 'ru_shaman',       faction: 'russia',  core: false, name: 'Frost Shaman',        era: '900 AD', cls: 'Helper',   lv: 1, mp: 150, hp: 10, spd: 5, rngMin: 1, rngMax: 1, scale: 0.92, confuseAura: 2, desc: 'Aura (2t): strips enemy cover bonuses with Siberian hexes.' },
+    ru_varangian:    { id: 'ru_varangian',    faction: 'russia',  core: false, name: 'Varangian Guard',     era: '980 AD', cls: 'Warrior',  lv: 1, mp: 175, hp: 20, spd: 3, rngMin: 1, rngMax: 1, scale: 1.02, desc: 'Slow, bearded, and deeply offended by your attack.' },
+    ru_streltsy:     { id: 'ru_streltsy',     faction: 'russia',  core: false, name: 'Streltsy Musketeer',  era: '1650s',  cls: 'Warrior',  lv: 2, mp: 225, hp: 25, spd: 4, rngMin: 1, rngMax: 1, scale: 1.04, desc: 'Brought a musket AND a giant poleaxe, just to be thorough.' },
+    ru_flak:         { id: 'ru_flak',         faction: 'russia',  core: false, name: 'AA Flak Crew',        era: '1943',   cls: 'Warrior',  lv: 2, mp: 150, hp: 15, spd: 6, rngMin: 1, rngMax: 1, scale: 0.94, antiAir: true, desc: 'Swats cocky aircraft out of the sky without leaving the mud.' },
+    ru_katyusha:     { id: 'ru_katyusha',     faction: 'russia',  core: false, name: 'Katyusha Battery',    era: '1944',   cls: 'Warrior',  lv: 3, mp: 500, hp: 40, spd: 3, rngMin: 1, rngMax: 1, scale: 1.38, paralyzeAura: 2, desc: 'Aura (2t): screaming rocket salvo freezes nearby foes in panic.' },
+    ru_hussar:       { id: 'ru_hussar',       faction: 'russia',  core: false, name: 'Imperial Hussar',     era: '1812',   cls: 'Warrior',  lv: 3, mp: 200, hp: 20, spd: 7, rngMin: 1, rngMax: 1, scale: 1.18, desc: 'Fastest heavy Warrior on the board—dramatic cape included.' },
+    ru_blizzard:     { id: 'ru_blizzard',     faction: 'russia',  core: false, name: 'Blizzard Mystic',     era: '1100s',  cls: 'Helper',   lv: 3, mp: 300, hp: 20, spd: 3, rngMin: 1, rngMax: 1, scale: 1.02, fogAura: 2, desc: 'Fog (2t): conjures a whiteout blinding all ranged & magic fire.' },
+    ru_t34:          { id: 'ru_t34',          faction: 'russia',  core: false, name: 'T-34 Tank',           era: '1943',   cls: 'Warrior',  lv: 4, mp: 275, hp: 30, spd: 5, rngMin: 1, rngMax: 1, scale: 1.34, desc: 'Mass-produced steel legend. Refuses to die politely.' },
+    ru_pt76:         { id: 'ru_pt76',         faction: 'russia',  core: false, name: 'PT-76 Amphib Tank',   era: '1955',   cls: 'Warrior',  lv: 4, mp: 300, hp: 30, spd: 4, rngMin: 1, rngMax: 1, scale: 1.30, amphib: true, desc: 'Tanks aren’t supposed to swim—nobody told the PT-76.' },
+    ru_tsarmech:     { id: 'ru_tsarmech',     faction: 'russia',  core: false, name: 'Tsar-Mech',           era: '2090',   cls: 'Titan',    lv: 5, mp: 800, hp: 55, spd: 3, rngMin: 1, rngMax: 1, scale: 1.68, titanSmash: true, desc: '55-HP Titan. Treats entire mountain ranges as speed bumps.' },
 
     // --- CHINA (Guthix mechanics: all 11 faction units get Forest 1.0 Spd & 30% Def) ---
-    cn_bannerman:    { id: 'cn_bannerman',    faction: 'china',   core: true,  role: 'barbarian',  name: 'Qing Bannerman',      era: '1644',  cls: 'Skirmish', lv: 1, mp: 50,  hp: 5,  spd: 6, rngMin: 1, rngMax: 1, scale: 0.72, capture: true, desc: 'Captures structures.' },
-    cn_general:      { id: 'cn_general',      faction: 'china',   core: true,  role: 'chieftain',  name: 'Warlord General',     era: '220 AD',cls: 'Skirmish', lv: 0, mp: 0,   hp: 10, spd: 6, rngMin: 1, rngMax: 1, scale: 0.98, capture: true, unbuyable: true, desc: 'Starting heavy capturer.' },
-    cn_crossbow:     { id: 'cn_crossbow',     faction: 'china',   core: true,  role: 'spearwoman', name: 'Chu-Ko-Nu Archer',    era: '200 AD',cls: 'Ranger',   lv: 3, mp: 125, hp: 7,  spd: 6, rngMin: 2, rngMax: 3, scale: 0.82, capture: true, desc: 'Ranged structure capturer.' },
-    cn_taikonaut:    { id: 'cn_taikonaut',    faction: 'china',   core: true,  role: 'portalmage', name: 'Taikonaut Engineer',  era: '2025',  cls: 'Helper',   lv: 5, mp: 200, hp: 5,  spd: 7, rngMin: 1, rngMax: 1, scale: 0.78, openPortal: true, desc: 'Opens a new Portal on open ground.' },
+    cn_bannerman:    { id: 'cn_bannerman',    faction: 'china',   core: true,  role: 'barbarian',  name: 'Qing Bannerman',      era: '1644',  cls: 'Skirmish', lv: 1, mp: 50,  hp: 5,  spd: 6, rngMin: 1, rngMax: 1, scale: 0.72, capture: true, desc: 'Plants the imperial flag first and negotiates never.' },
+    cn_general:      { id: 'cn_general',      faction: 'china',   core: true,  role: 'chieftain',  name: 'Warlord General',     era: '220 AD',cls: 'Skirmish', lv: 0, mp: 0,   hp: 10, spd: 6, rngMin: 1, rngMax: 1, scale: 0.98, capture: true, unbuyable: true, desc: 'Read The Art of War twice. Heavy starting capturer.' },
+    cn_crossbow:     { id: 'cn_crossbow',     faction: 'china',   core: true,  role: 'spearwoman', name: 'Chu-Ko-Nu Archer',    era: '200 AD',cls: 'Ranger',   lv: 3, mp: 125, hp: 7,  spd: 6, rngMin: 2, rngMax: 3, scale: 0.82, capture: true, desc: 'Rapid-fire repeater bolts & ranged structure capture.' },
+    cn_taikonaut:    { id: 'cn_taikonaut',    faction: 'china',   core: true,  role: 'portalmage', name: 'Taikonaut Engineer',  era: '2025',  cls: 'Helper',   lv: 5, mp: 200, hp: 5,  spd: 7, rngMin: 1, rngMax: 1, scale: 0.78, openPortal: true, desc: 'Deploys an orbital-grade Time Portal right onto open ground.' },
 
-    cn_shaolin:      { id: 'cn_shaolin',      faction: 'china',   core: false, name: 'Shaolin Monk',        era: '600 AD', cls: 'Skirmish', lv: 1, mp: 150, hp: 10, spd: 8, rngMin: 1, rngMax: 1, scale: 0.90, forestBonus: true, desc: 'Fast Skirmisher; Forest bonus.' },
-    cn_alchemist:    { id: 'cn_alchemist',    faction: 'china',   core: false, name: 'Imperial Alchemist',  era: '900 AD', cls: 'Helper',   lv: 1, mp: 150, hp: 10, spd: 6, rngMin: 1, rngMax: 1, scale: 0.92, forestBonus: true, boost: true, desc: 'Boosts adjacent allies +5 temp HP.' },
-    cn_terracotta:   { id: 'cn_terracotta',   faction: 'china',   core: false, name: 'Terracotta Guard',    era: '210 BC', cls: 'Warrior',  lv: 2, mp: 175, hp: 20, spd: 4, rngMin: 1, rngMax: 1, scale: 0.98, forestBonus: true, desc: 'Value Lv2 Warrior; Forest bonus.' },
-    cn_mingguard:    { id: 'cn_mingguard',    faction: 'china',   core: false, name: 'Ming Heavy Guard',    era: '1420',   cls: 'Warrior',  lv: 2, mp: 250, hp: 25, spd: 6, rngMin: 1, rngMax: 1, scale: 1.04, forestBonus: true, desc: 'Fast armoured guard; Forest bonus.' },
-    cn_steppe:       { id: 'cn_steppe',       faction: 'china',   core: false, name: 'Steppe Rider',        era: '1250',   cls: 'Skirmish', lv: 2, mp: 200, hp: 15, spd: 10,rngMin: 1, rngMax: 1, scale: 1.16, forestBonus: true, desc: 'Fastest ground unit (Spd 10).' },
-    cn_bombard:      { id: 'cn_bombard',      faction: 'china',   core: false, name: 'Fire-Lance Bombard',  era: '1300s',  cls: 'Warrior',  lv: 3, mp: 250, hp: 10, spd: 4, rngMin: 1, rngMax: 1, scale: 1.12, forestBonus: true, deployable: true, desc: 'Deploys into 20 HP Rng 2–7 Fire artillery.' },
-    cn_j20:          { id: 'cn_j20',          faction: 'china',   core: false, name: 'J-20 Stealth Jet',    era: '2024',   cls: 'Flying',   lv: 3, mp: 450, hp: 20, spd: 10,rngMin: 1, rngMax: 1, scale: 1.40, forestBonus: true, desc: 'Speed-10 Flying jet.' },
-    cn_type99:       { id: 'cn_type99',       faction: 'china',   core: false, name: 'Type 99 Tank',        era: '2022',   cls: 'Warrior',  lv: 4, mp: 400, hp: 40, spd: 4, rngMin: 1, rngMax: 1, scale: 1.42, forestBonus: true, desc: 'Heavy modern tank; Forest bonus.' },
-    cn_qilin:        { id: 'cn_qilin',        faction: 'china',   core: false, name: 'Cyber Qilin',         era: '2095',   cls: 'Warrior',  lv: 4, mp: 400, hp: 45, spd: 3, rngMin: 1, rngMax: 1, scale: 1.48, forestBonus: true, desc: '45-HP armored walker; Forest bonus.' },
-    cn_bamboo:       { id: 'cn_bamboo',       faction: 'china',   core: false, name: 'Spirit Bamboo',       era: 'Ancient',cls: 'Plant',    lv: 4, mp: 100, hp: 5,  spd: 1, rngMin: 0, rngMax: 0, scale: 0.88, forestBonus: true, upkeep: 10, plant: true, desc: 'Grows onto open tile (10 MP/t upkeep).' },
-    cn_dragon:       { id: 'cn_dragon',       faction: 'china',   core: false, name: 'Jade Dragon-Titan',   era: 'Mythic', cls: 'Titan',    lv: 5, mp: 700, hp: 45, spd: 4, rngMin: 1, rngMax: 1, scale: 1.64, forestBonus: true, titanPlant: true, desc: 'Fast Titan (Spd 4); plants Forests.' }
+    cn_shaolin:      { id: 'cn_shaolin',      faction: 'china',   core: false, name: 'Shaolin Monk',        era: '600 AD', cls: 'Skirmish', lv: 1, mp: 150, hp: 10, spd: 8, rngMin: 1, rngMax: 1, scale: 0.90, forestBonus: true, desc: '8-tile martial arts blur. Effortless speed & cover in Forests.' },
+    cn_alchemist:    { id: 'cn_alchemist',    faction: 'china',   core: false, name: 'Imperial Alchemist',  era: '900 AD', cls: 'Helper',   lv: 1, mp: 150, hp: 10, spd: 6, rngMin: 1, rngMax: 1, scale: 0.92, forestBonus: true, boost: true, desc: 'Elixir of immortality (temporary: +5 HP to adjacent allies).' },
+    cn_terracotta:   { id: 'cn_terracotta',   faction: 'china',   core: false, name: 'Terracotta Guard',    era: '210 BC', cls: 'Warrior',  lv: 2, mp: 175, hp: 20, spd: 4, rngMin: 1, rngMax: 1, scale: 0.98, forestBonus: true, desc: 'Stood still for 2,200 years just to ruin your front line.' },
+    cn_mingguard:    { id: 'cn_mingguard',    faction: 'china',   core: false, name: 'Ming Heavy Guard',    era: '1420',   cls: 'Warrior',  lv: 2, mp: 250, hp: 25, spd: 6, rngMin: 1, rngMax: 1, scale: 1.04, forestBonus: true, desc: 'Gilded steel, brisk march & deadly poise in woodland cover.' },
+    cn_steppe:       { id: 'cn_steppe',       faction: 'china',   core: false, name: 'Steppe Rider',        era: '1250',   cls: 'Skirmish', lv: 2, mp: 200, hp: 15, spd: 10,rngMin: 1, rngMax: 1, scale: 1.16, forestBonus: true, desc: '10-tile cavalry lightning. Blink and your flank is gone.' },
+    cn_bombard:      { id: 'cn_bombard',      faction: 'china',   core: false, name: 'Fire-Lance Bombard',  era: '1300s',  cls: 'Warrior',  lv: 3, mp: 250, hp: 10, spd: 4, rngMin: 1, rngMax: 1, scale: 1.12, forestBonus: true, deployable: true, desc: 'Deploys into a 20-HP Fire cannon with absurd 2–7 tile reach.' },
+    cn_j20:          { id: 'cn_j20',          faction: 'china',   core: false, name: 'J-20 Stealth Jet',    era: '2024',   cls: 'Flying',   lv: 3, mp: 450, hp: 20, spd: 10,rngMin: 1, rngMax: 1, scale: 1.40, forestBonus: true, desc: 'Mach-2 stealth predator. Crosses half the board in one turn.' },
+    cn_type99:       { id: 'cn_type99',       faction: 'china',   core: false, name: 'Type 99 Tank',        era: '2022',   cls: 'Warrior',  lv: 4, mp: 400, hp: 40, spd: 4, rngMin: 1, rngMax: 1, scale: 1.42, forestBonus: true, desc: '40 HP of reactive armor that prowls silently through trees.' },
+    cn_qilin:        { id: 'cn_qilin',        faction: 'china',   core: false, name: 'Cyber Qilin',         era: '2095',   cls: 'Warrior',  lv: 4, mp: 400, hp: 45, spd: 3, rngMin: 1, rngMax: 1, scale: 1.48, forestBonus: true, desc: '45-HP cybernetic mythic beast. Very heavy, very shiny.' },
+    cn_bamboo:       { id: 'cn_bamboo',       faction: 'china',   core: false, name: 'Spirit Bamboo',       era: 'Ancient',cls: 'Plant',    lv: 4, mp: 100, hp: 5,  spd: 1, rngMin: 0, rngMax: 0, scale: 0.88, forestBonus: true, upkeep: 10, plant: true, desc: 'Aggressively botanical. Spreads onto open tiles (10 MP/t).' },
+    cn_dragon:       { id: 'cn_dragon',       faction: 'china',   core: false, name: 'Jade Dragon-Titan',   era: 'Mythic', cls: 'Titan',    lv: 5, mp: 700, hp: 45, spd: 4, rngMin: 1, rngMax: 1, scale: 1.64, forestBonus: true, titanPlant: true, desc: 'Fast 45-HP Titan that literally sprouts forests in its wake.' }
   };
 
   function getFactionUnits(factionId) {
@@ -1227,20 +1227,92 @@
     }
   }
 
+  // =========================================================================
+  // PRE-RENDERED 3D MINIATURE SPRITE LOADER (America 15 + 5 Terrain Props)
+  // =========================================================================
+  const SPRITE_VER = 6;
+  const SPRITE_IDS = [
+    'us_pilgrim', 'us_general', 'us_sharpshooter', 'us_chrono',
+    'us_brave', 'us_volunteer', 'us_medic', 'us_gunslinger',
+    'us_mobster', 'us_sunpriest', 'us_roughrider', 'us_frogman',
+    'us_supersoldier', 'us_mustang', 'us_flametank',
+    'prop_portal', 'prop_forest', 'prop_mountain', 'prop_village', 'prop_tower'
+  ];
+  const SPRITES = {};
+  if (typeof Image !== 'undefined') {
+    SPRITE_IDS.forEach(id => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = `sprites/${id}.webp?v=${SPRITE_VER}`;
+      SPRITES[id] = img;
+    });
+  }
+  function getSprite(id) {
+    const img = SPRITES[id];
+    return (img && img.complete && img.naturalWidth > 0) ? img : null;
+  }
+  function getSpriteUrl(id) {
+    return SPRITES[id] ? `sprites/${id}.webp?v=${SPRITE_VER}` : null;
+  }
+
   function drawUnit(ctx, unit, footX, footY, baseSize, t, opts = {}) {
     const def = UNITS[unit.defId] || unit;
     const animate = opts.animate !== false;
     const tt = animate ? t : 0;
-    const bob = animate ? Math.sin(tt * 3.1 + def.id.length) * 0.022 : 0;
     const s = baseSize * (opts.ignoreScale ? 1 : def.scale);
+    const img = getSprite(def.id);
 
-    ctx.save();
-    ctx.translate(footX, footY);
-    ctx.scale(s, s);
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    drawUnitSprite(ctx, def.id, tt, bob, opts.altitude ?? 1.0);
-    ctx.restore();
+    if (img) {
+      const phase = def.id.length * 1.17;
+      const isFly = def.cls === 'Flying';
+      const wideBoost = (def.id === 'us_flametank' || def.id === 'us_roughrider' || def.id === 'us_mustang') ? 1.14 : 1.0;
+      const drawDim = s * 1.48 * wideBoost;
+
+      ctx.save();
+      ctx.translate(footX, footY);
+
+      if (isFly) {
+        // Crisp dark ground shadow beneath flying plane
+        const alt = opts.altitude ?? 1.0;
+        ctx.save();
+        ctx.fillStyle = 'rgba(6,10,18,0.34)';
+        ctx.scale(1, 0.45);
+        ctx.beginPath(); ctx.ellipse(drawDim * 0.05, 0, drawDim * 0.34, drawDim * 0.24, -0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        const hover = animate ? Math.sin(tt * 3.1 + phase) * (s * 0.045) : 0;
+        const bank = animate ? Math.sin(tt * 2.0 + phase) * 0.035 : 0;
+        ctx.translate(0, -s * 0.72 * alt + hover);
+        ctx.rotate(bank);
+        ctx.drawImage(img, -drawDim / 2, -drawDim / 2, drawDim, drawDim);
+      } else {
+        // Soft directional isometric ground cast shadow + boot AO pool
+        ctx.save();
+        ctx.fillStyle = 'rgba(6,10,18,0.38)';
+        ctx.beginPath();
+        ctx.ellipse(drawDim * 0.12, drawDim * 0.01, drawDim * 0.30, drawDim * 0.11, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Subtle living breathing squash-and-stretch anchored at boots
+        const breath = animate ? Math.sin(tt * 2.7 + phase) : 0;
+        const sy = 1 + breath * 0.018;
+        const sx = 1 - breath * 0.008;
+        ctx.scale(sx, sy);
+        // Sprite feet sit cleanly at y = 248/256 (~0.968)
+        ctx.drawImage(img, -drawDim / 2, -drawDim * 0.96, drawDim, drawDim);
+      }
+      ctx.restore();
+    } else {
+      const bob = animate ? Math.sin(tt * 3.1 + def.id.length) * 0.022 : 0;
+      ctx.save();
+      ctx.translate(footX, footY);
+      ctx.scale(s, s);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      drawUnitSprite(ctx, def.id, tt, bob, opts.altitude ?? 1.0);
+      ctx.restore();
+    }
 
     if (opts.showHp) {
       const ring = RING_COLORS[opts.ringKey] || RING_COLORS.blue;
@@ -1295,17 +1367,24 @@
     }
 
     traceDiamond(ctx, x, y, w + 0.9, h + 0.9);
-    const base = code === 'F' ? th.forestBg : code === 'S' ? th.swampTop : ((c + r) % 2 === 0 ? th.openA : th.openB);
-    ctx.fillStyle = base; ctx.fill();
+    if (code === 'O' || code === 'F') {
+      const g = ctx.createLinearGradient(x - w * 0.3, y - h * 0.4, x + w * 0.3, y + h * 0.4);
+      g.addColorStop(0, code === 'F' ? th.openB : ((c + r) % 2 === 0 ? th.openA : th.openB));
+      g.addColorStop(1, code === 'F' ? th.forestBg : th.openB);
+      ctx.fillStyle = g;
+    } else {
+      ctx.fillStyle = code === 'S' ? th.swampTop : th.openA;
+    }
+    ctx.fill();
 
     if (code === 'S') {
       ctx.fillStyle = th.swampPool;
-      ctx.beginPath(); ctx.ellipse(x, y, w * 0.26, h * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, y, w * 0.28, h * 0.24, 0, 0, Math.PI * 2); ctx.fill();
     } else if (code === 'O' || code === 'F') {
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 6; i++) {
         const u = hash(c, r, i * 2) - 0.5, v = hash(c, r, i * 2 + 1) - 0.5;
         ctx.fillStyle = i % 3 === 0 ? th.turfHi : th.turfSpeck;
-        ctx.beginPath(); ctx.ellipse(x + (u - v) * (w * 0.4), y + (u + v) * (h * 0.4), w * 0.03, h * 0.028, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x + (u - v) * (w * 0.4), y + (u + v) * (h * 0.4), w * 0.032, h * 0.028, 0, 0, Math.PI * 2); ctx.fill();
       }
     }
 
@@ -1313,12 +1392,18 @@
       if (code === 'B') drawTileBase(ctx, c, r, { t: 'W' }, th, cam, t);
       traceDiamond(ctx, x, y, w * 0.80, h * 0.80); ctx.fillStyle = th.roadEdge; ctx.fill();
       traceDiamond(ctx, x, y, w * 0.70, h * 0.70); ctx.fillStyle = th.road; ctx.fill();
+      ctx.fillStyle = th.roadHi;
+      for (let i = 0; i < 4; i++) {
+        const px = x + (hash(c, r, i + 40) - 0.5) * w * 0.36;
+        const py = y + (hash(c, r, i + 50) - 0.5) * h * 0.26;
+        ctx.beginPath(); ctx.ellipse(px, py, w * 0.04, h * 0.03, 0, 0, Math.PI * 2); ctx.fill();
+      }
     }
 
     if (tile.bones) {
-      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = Math.max(1.5, w * 0.022);
-      ctx.beginPath(); ctx.moveTo(x - w * 0.10, y - h * 0.04); ctx.lineTo(x + w * 0.10, y + h * 0.06);
-      ctx.moveTo(x + w * 0.08, y - h * 0.06); ctx.lineTo(x - w * 0.08, y + h * 0.06); ctx.stroke();
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = Math.max(1.8, w * 0.024);
+      ctx.beginPath(); ctx.moveTo(x - w * 0.11, y - h * 0.04); ctx.lineTo(x + w * 0.11, y + h * 0.06);
+      ctx.moveTo(x + w * 0.09, y - h * 0.06); ctx.lineTo(x - w * 0.09, y + h * 0.06); ctx.stroke();
     }
   }
 
@@ -1328,45 +1413,99 @@
     const ownerColor = tile.owner >= 0 && players[tile.owner] ? (RING_COLORS[players[tile.owner].color] || RING_COLORS.blue).mid : null;
 
     if (tile.t === 'F') {
-      [{ ox: -0.18, oy: -0.05, sc: 0.9 }, { ox: 0.18, oy: -0.02, sc: 0.85 }, { ox: 0, oy: 0.07, sc: 1.0 }].forEach(tr => {
-        const tx = x + tr.ox * w, ty = y + tr.oy * h, sz = w * 0.22 * tr.sc;
-        ctx.fillStyle = 'rgba(0,0,0,0.28)';
-        ctx.beginPath(); ctx.ellipse(tx + 2, ty + 2, sz * 0.7, sz * 0.3, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = th.trunk; ctx.fillRect(tx - sz * 0.12, ty - sz * 0.3, sz * 0.24, sz * 0.38);
-        for (let k = 0; k < 3; k++) {
-          const ly = ty - sz * (0.24 + k * 0.38), lw = sz * (0.82 - k * 0.2);
-          ctx.beginPath(); ctx.moveTo(tx - lw, ly); ctx.lineTo(tx, ly - sz * 0.66); ctx.lineTo(tx + lw, ly); ctx.closePath();
-          ctx.fillStyle = th.pineDark; ctx.fill();
-          ctx.beginPath(); ctx.moveTo(tx - lw, ly); ctx.lineTo(tx, ly - sz * 0.66); ctx.lineTo(tx + lw * 0.12, ly); ctx.closePath();
-          ctx.fillStyle = k === 2 ? th.pineLight : th.pineMid; ctx.fill();
-        }
-      });
+      const fImg = getSprite('prop_forest');
+      if (fImg) {
+        const dw = w * 1.02;
+        ctx.fillStyle = 'rgba(6,10,16,0.34)';
+        ctx.beginPath(); ctx.ellipse(x + w * 0.06, y + h * 0.14, w * 0.38, h * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.drawImage(fImg, x - dw / 2, y + h * 0.36 - dw, dw, dw);
+      } else {
+        [{ ox: -0.18, oy: -0.05, sc: 0.9 }, { ox: 0.18, oy: -0.02, sc: 0.85 }, { ox: 0, oy: 0.07, sc: 1.0 }].forEach(tr => {
+          const tx = x + tr.ox * w, ty = y + tr.oy * h, sz = w * 0.22 * tr.sc;
+          ctx.fillStyle = 'rgba(0,0,0,0.28)';
+          ctx.beginPath(); ctx.ellipse(tx + 2, ty + 2, sz * 0.7, sz * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = th.trunk; ctx.fillRect(tx - sz * 0.12, ty - sz * 0.3, sz * 0.24, sz * 0.38);
+          for (let k = 0; k < 3; k++) {
+            const ly = ty - sz * (0.24 + k * 0.38), lw = sz * (0.82 - k * 0.2);
+            ctx.beginPath(); ctx.moveTo(tx - lw, ly); ctx.lineTo(tx, ly - sz * 0.66); ctx.lineTo(tx + lw, ly); ctx.closePath();
+            ctx.fillStyle = th.pineDark; ctx.fill();
+            ctx.beginPath(); ctx.moveTo(tx - lw, ly); ctx.lineTo(tx, ly - sz * 0.66); ctx.lineTo(tx + lw * 0.12, ly); ctx.closePath();
+            ctx.fillStyle = k === 2 ? th.pineLight : th.pineMid; ctx.fill();
+          }
+        });
+      }
     } else if (tile.t === 'M') {
-      [{ ox: -0.2, oy: 0.04, mw: 0.26, mh: 0.8 }, { ox: 0.2, oy: 0.06, mw: 0.24, mh: 0.74 }, { ox: 0, oy: 0.10, mw: 0.36, mh: 1.22 }].forEach(pk => {
-        const px = x + pk.ox * w, py = y + pk.oy * h, pw = w * pk.mw, ph = h * pk.mh;
-        ctx.beginPath(); ctx.moveTo(px, py - ph); ctx.lineTo(px - pw, py); ctx.lineTo(px, py + ph * 0.14); ctx.closePath(); ctx.fillStyle = th.mtnLight; ctx.fill();
-        ctx.beginPath(); ctx.moveTo(px, py - ph); ctx.lineTo(px + pw, py); ctx.lineTo(px, py + ph * 0.14); ctx.closePath(); ctx.fillStyle = th.mtnDark; ctx.fill();
-        ctx.beginPath(); ctx.moveTo(px, py - ph); ctx.lineTo(px - pw * 0.36, py - ph * 0.56); ctx.lineTo(px, py - ph * 0.48); ctx.lineTo(px + pw * 0.36, py - ph * 0.55); ctx.closePath(); ctx.fillStyle = th.mtnSnow; ctx.fill();
-      });
+      const mImg = getSprite('prop_mountain');
+      if (mImg) {
+        const dw = w * 1.06;
+        ctx.fillStyle = 'rgba(6,10,16,0.34)';
+        ctx.beginPath(); ctx.ellipse(x + w * 0.06, y + h * 0.14, w * 0.42, h * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.drawImage(mImg, x - dw / 2, y + h * 0.38 - dw, dw, dw);
+      } else {
+        [{ ox: -0.2, oy: 0.04, mw: 0.26, mh: 0.8 }, { ox: 0.2, oy: 0.06, mw: 0.24, mh: 0.74 }, { ox: 0, oy: 0.10, mw: 0.36, mh: 1.22 }].forEach(pk => {
+          const px = x + pk.ox * w, py = y + pk.oy * h, pw = w * pk.mw, ph = h * pk.mh;
+          ctx.beginPath(); ctx.moveTo(px, py - ph); ctx.lineTo(px - pw, py); ctx.lineTo(px, py + ph * 0.14); ctx.closePath(); ctx.fillStyle = th.mtnLight; ctx.fill();
+          ctx.beginPath(); ctx.moveTo(px, py - ph); ctx.lineTo(px + pw, py); ctx.lineTo(px, py + ph * 0.14); ctx.closePath(); ctx.fillStyle = th.mtnDark; ctx.fill();
+          ctx.beginPath(); ctx.moveTo(px, py - ph); ctx.lineTo(px - pw * 0.36, py - ph * 0.56); ctx.lineTo(px, py - ph * 0.48); ctx.lineTo(px + pw * 0.36, py - ph * 0.55); ctx.closePath(); ctx.fillStyle = th.mtnSnow; ctx.fill();
+        });
+      }
     }
 
     if (tile.s === 'V') {
-      const s = w * 0.22;
-      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 2, s * 1.15, s * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(x - s, y - s * 0.2); ctx.lineTo(x, y + s * 0.25); ctx.lineTo(x, y - s * 0.5); ctx.lineTo(x - s, y - s * 0.9); ctx.closePath(); ctx.fillStyle = th.villageWall; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x, y + s * 0.25); ctx.lineTo(x + s, y - s * 0.2); ctx.lineTo(x + s, y - s * 0.9); ctx.lineTo(x, y - s * 0.5); ctx.closePath(); ctx.fillStyle = th.villageShade; ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x - s * 1.15, y - s * 0.85); ctx.lineTo(x, y - s * 0.42); ctx.lineTo(x + s * 0.05, y - s * 1.28); ctx.lineTo(x - s * 0.82, y - s * 1.5); ctx.closePath(); ctx.fillStyle = ownerColor || th.villageRoof; ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x, y - s * 0.42); ctx.lineTo(x + s * 1.15, y - s * 0.85); ctx.lineTo(x + s * 0.82, y - s * 1.5); ctx.lineTo(x + s * 0.05, y - s * 1.28); ctx.closePath(); ctx.fillStyle = th.villageRoofShade; ctx.fill(); ctx.stroke();
+      const vImg = getSprite('prop_village');
+      if (vImg) {
+        const dw = w * 0.96;
+        ctx.fillStyle = 'rgba(6,10,16,0.34)';
+        ctx.beginPath(); ctx.ellipse(x + w * 0.04, y + h * 0.12, w * 0.40, h * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+        if (ownerColor) {
+          ctx.save(); ctx.strokeStyle = ownerColor; ctx.lineWidth = Math.max(2, w * 0.036); ctx.globalAlpha = 0.85;
+          ctx.beginPath(); ctx.ellipse(x, y + h * 0.10, w * 0.43, h * 0.38, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
+        ctx.drawImage(vImg, x - dw / 2, y + h * 0.36 - dw, dw, dw);
+        if (ownerColor) {
+          const wv = Math.sin(t * 4.5) * 2;
+          ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(x + w * 0.06, y - h * 0.44); ctx.lineTo(x + w * 0.06, y - h * 0.92); ctx.stroke();
+          ctx.fillStyle = ownerColor;
+          ctx.beginPath(); ctx.moveTo(x + w * 0.06, y - h * 0.92); ctx.lineTo(x + w * 0.28, y - h * 0.80 + wv); ctx.lineTo(x + w * 0.06, y - h * 0.66); ctx.closePath(); ctx.fill();
+        }
+      } else {
+        const s = w * 0.22;
+        ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 2, s * 1.15, s * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x - s, y - s * 0.2); ctx.lineTo(x, y + s * 0.25); ctx.lineTo(x, y - s * 0.5); ctx.lineTo(x - s, y - s * 0.9); ctx.closePath(); ctx.fillStyle = th.villageWall; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, y + s * 0.25); ctx.lineTo(x + s, y - s * 0.2); ctx.lineTo(x + s, y - s * 0.9); ctx.lineTo(x, y - s * 0.5); ctx.closePath(); ctx.fillStyle = th.villageShade; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - s * 1.15, y - s * 0.85); ctx.lineTo(x, y - s * 0.42); ctx.lineTo(x + s * 0.05, y - s * 1.28); ctx.lineTo(x - s * 0.82, y - s * 1.5); ctx.closePath(); ctx.fillStyle = ownerColor || th.villageRoof; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, y - s * 0.42); ctx.lineTo(x + s * 1.15, y - s * 0.85); ctx.lineTo(x + s * 0.82, y - s * 1.5); ctx.lineTo(x + s * 0.05, y - s * 1.28); ctx.closePath(); ctx.fillStyle = th.villageRoofShade; ctx.fill(); ctx.stroke();
+      }
     } else if (tile.s === 'T') {
-      const s = w * 0.26;
-      ctx.fillStyle = 'rgba(0,0,0,0.34)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 3, s * 1.2, s * 0.6, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(x - s * 0.85, y - s * 0.1); ctx.lineTo(x, y + s * 0.32); ctx.lineTo(x, y - s * 1.65); ctx.lineTo(x - s * 0.85, y - s * 2.05); ctx.closePath(); ctx.fillStyle = th.towerLight; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.3; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x, y + s * 0.32); ctx.lineTo(x + s * 0.85, y - s * 0.1); ctx.lineTo(x + s * 0.85, y - s * 2.05); ctx.lineTo(x, y - s * 1.65); ctx.closePath(); ctx.fillStyle = th.towerShade; ctx.fill(); ctx.stroke();
-      traceDiamond(ctx, x, y - s * 2.05, s * 2.0, s * 0.96); ctx.fillStyle = th.towerDark; ctx.fill(); ctx.stroke();
-      if (ownerColor) {
-        const wv = Math.sin(t * 4.5) * 2.5;
-        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - s * 2.05); ctx.lineTo(x, y - s * 3.0); ctx.stroke();
-        ctx.fillStyle = ownerColor; ctx.beginPath(); ctx.moveTo(x, y - s * 3.0); ctx.lineTo(x + s * 0.72, y - s * 2.8 + wv); ctx.lineTo(x, y - s * 2.56); ctx.closePath(); ctx.fill();
+      const tImg = getSprite('prop_tower');
+      if (tImg) {
+        const dw = w * 0.96;
+        ctx.fillStyle = 'rgba(6,10,16,0.38)';
+        ctx.beginPath(); ctx.ellipse(x + w * 0.08, y + h * 0.14, w * 0.36, h * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+        if (ownerColor) {
+          ctx.save(); ctx.strokeStyle = ownerColor; ctx.lineWidth = Math.max(2, w * 0.038); ctx.globalAlpha = 0.85;
+          ctx.beginPath(); ctx.ellipse(x, y + h * 0.12, w * 0.39, h * 0.35, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
+        ctx.drawImage(tImg, x - dw / 2, y + h * 0.36 - dw, dw, dw);
+        if (ownerColor) {
+          const wv = Math.sin(t * 4.5) * 2.5;
+          ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(x, y - h * 1.30); ctx.lineTo(x, y - h * 1.92); ctx.stroke();
+          ctx.fillStyle = ownerColor;
+          ctx.beginPath(); ctx.moveTo(x, y - h * 1.92); ctx.lineTo(x + w * 0.24, y - h * 1.78 + wv); ctx.lineTo(x, y - h * 1.62); ctx.closePath(); ctx.fill();
+        }
+      } else {
+        const s = w * 0.26;
+        ctx.fillStyle = 'rgba(0,0,0,0.34)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 3, s * 1.2, s * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x - s * 0.85, y - s * 0.1); ctx.lineTo(x, y + s * 0.32); ctx.lineTo(x, y - s * 1.65); ctx.lineTo(x - s * 0.85, y - s * 2.05); ctx.closePath(); ctx.fillStyle = th.towerLight; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, y + s * 0.32); ctx.lineTo(x + s * 0.85, y - s * 0.1); ctx.lineTo(x + s * 0.85, y - s * 2.05); ctx.lineTo(x, y - s * 1.65); ctx.closePath(); ctx.fillStyle = th.towerShade; ctx.fill(); ctx.stroke();
+        traceDiamond(ctx, x, y - s * 2.05, s * 2.0, s * 0.96); ctx.fillStyle = th.towerDark; ctx.fill(); ctx.stroke();
+        if (ownerColor) {
+          const wv = Math.sin(t * 4.5) * 2.5;
+          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - s * 2.05); ctx.lineTo(x, y - s * 3.0); ctx.stroke();
+          ctx.fillStyle = ownerColor; ctx.beginPath(); ctx.moveTo(x, y - s * 3.0); ctx.lineTo(x + s * 0.72, y - s * 2.8 + wv); ctx.lineTo(x, y - s * 2.56); ctx.closePath(); ctx.fill();
+        }
       }
     } else if (tile.s === 'P') {
       const s = w * 0.42;
@@ -1374,42 +1513,48 @@
       const pCol = owned ? ownerColor : '#94a3b8';
       const coreCol = owned ? '#f8fafc' : '#cbd5e1';
       ctx.fillStyle = 'rgba(0,0,0,0.42)';
-      ctx.beginPath(); ctx.ellipse(x, y + 2, s * 0.9, s * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, y + 2, s * 0.95, s * 0.48, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Owned portals get a crisp glowing team-colored ring around the stone circle
+      // Owned portals get a crisp glowing team-colored ring around the stone shrine
       if (owned) {
         ctx.save();
         ctx.strokeStyle = ownerColor;
         ctx.lineWidth = Math.max(2.5, w * 0.045);
-        ctx.globalAlpha = 0.85;
-        ctx.beginPath(); ctx.ellipse(x, y + 1, s * 0.96, s * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 0.88;
+        ctx.beginPath(); ctx.ellipse(x, y + 2, s * 1.04, s * 0.52, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = Math.max(1, w * 0.015);
-        ctx.globalAlpha = 0.6;
-        ctx.beginPath(); ctx.ellipse(x, y + 1, s * 0.96, s * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 0.65;
+        ctx.beginPath(); ctx.ellipse(x, y + 2, s * 1.04, s * 0.52, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       }
 
-      for (let i = 0; i < 6; i++) {
-        const ang = (i / 6) * Math.PI * 2;
-        const rx = x + Math.cos(ang) * s * 0.62, ry = y + Math.sin(ang) * s * 0.30;
-        ctx.fillStyle = i % 2 === 0 ? (owned ? '#64748b' : '#57606b') : (owned ? '#475569' : '#3d444d');
-        ctx.beginPath(); ctx.moveTo(rx - s * 0.16, ry + s * 0.08); ctx.lineTo(rx, ry - s * 0.22); ctx.lineTo(rx + s * 0.16, ry + s * 0.08); ctx.closePath(); ctx.fill();
+      const pImg = getSprite('prop_portal');
+      if (pImg) {
+        const dw = w * 0.92;
+        ctx.drawImage(pImg, x - dw / 2, y + h * 0.44 - dw, dw, dw);
+      } else {
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          const rx = x + Math.cos(ang) * s * 0.62, ry = y + Math.sin(ang) * s * 0.30;
+          ctx.fillStyle = i % 2 === 0 ? (owned ? '#64748b' : '#57606b') : (owned ? '#475569' : '#3d444d');
+          ctx.beginPath(); ctx.moveTo(rx - s * 0.16, ry + s * 0.08); ctx.lineTo(rx, ry - s * 0.22); ctx.lineTo(rx + s * 0.16, ry + s * 0.08); ctx.closePath(); ctx.fill();
+        }
       }
 
-      const beamH = owned ? h * 2.8 : h * 1.45;
+      const beamH = owned ? h * 2.8 : h * 1.35;
       const bg = ctx.createLinearGradient(x, y, x, y - beamH);
-      bg.addColorStop(0, owned ? pCol + 'b0' : 'rgba(148,163,184,0.34)');
+      bg.addColorStop(0, owned ? pCol + 'b0' : 'rgba(148,163,184,0.32)');
       bg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = bg; ctx.fillRect(x - s * 0.48, y - beamH, s * 0.96, beamH);
+      ctx.fillStyle = bg; ctx.fillRect(x - s * 0.42, y - beamH, s * 0.84, beamH);
 
       const pulse = 1 + Math.sin(t * (owned ? 4.5 : 2.0)) * (owned ? 0.09 : 0.04);
       ctx.fillStyle = pCol;
-      ctx.globalAlpha = owned ? 0.88 : 0.55;
-      ctx.beginPath(); ctx.ellipse(x, y - s * 0.36, s * (owned ? 0.36 : 0.26) * pulse, s * (owned ? 0.46 : 0.34) * pulse, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = owned ? 0.88 : 0.50;
+      ctx.beginPath(); ctx.ellipse(x, y - s * 0.28, s * (owned ? 0.32 : 0.22) * pulse, s * (owned ? 0.42 : 0.30) * pulse, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = coreCol;
-      ctx.globalAlpha = owned ? 0.95 : 0.65;
-      ctx.beginPath(); ctx.ellipse(x, y - s * 0.36, s * (owned ? 0.18 : 0.12) * pulse, s * (owned ? 0.24 : 0.16) * pulse, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = owned ? 0.95 : 0.60;
+      ctx.beginPath(); ctx.ellipse(x, y - s * 0.28, s * (owned ? 0.16 : 0.10) * pulse, s * (owned ? 0.22 : 0.14) * pulse, 0, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
     }
 
@@ -2160,7 +2305,7 @@
 
   const Game = {
     FACTIONS, RING_COLORS, RING_ORDER, MAP_SIZES, STRUCTURES, THEMES, UNITS,
-    getFactionUnits, getCoreUnit,
+    getFactionUnits, getCoreUnit, getSprite, getSpriteUrl,
     getMatchupMult, getTerrainDef, isEnemyAuraActive, isInFog, hasLineOfSight, canAttack, computeDamage, computeCombat,
     getMoveCost, getUnitSpeed, getReachableTiles, getAttackTargets,
     generateMap, isoToScreen, screenToIso, drawBaseRing, drawUnit, drawBoard,

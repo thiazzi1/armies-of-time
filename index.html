@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+<link rel="icon" href="data:," />
 <title>Armies of Time</title>
 <style>
   * { box-sizing: border-box; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -45,9 +46,9 @@
   #previewBox { position: fixed; left: 10px; right: 68px; bottom: 84px; background: rgba(10,16,24,0.92); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 10px 12px; z-index: 16; font-size: 13px; }
   #drawer { position: fixed; left: 0; right: 0; bottom: 0; max-height: 68vh; background: #0f172a; border-top: 2px solid #38bdf8; border-radius: 18px 18px 0 0; padding: 14px; overflow-y: auto; z-index: 25; }
   .unitBtn { display: flex; align-items: center; gap: 10px; width: 100%; background: #1e293b; border: 1px solid rgba(255,255,255,0.12); margin-bottom: 8px; padding: 8px 10px; text-align: left; }
-  .unitThumb { width: 52px; height: 52px; flex-shrink: 0; border-radius: 9px; background: radial-gradient(circle at 50% 60%, rgba(148,163,184,0.22), rgba(15,23,42,0.92)); border: 1px solid rgba(255,255,255,0.12); display: block; }
+  .unitThumb { width: 56px; height: 56px; flex-shrink: 0; border-radius: 9px; object-fit: contain; padding: 2px; background: radial-gradient(circle at 50% 62%, rgba(148,163,184,0.28), rgba(15,23,42,0.94)); border: 1px solid rgba(255,255,255,0.14); display: block; }
   .unitMeta { flex: 1; min-width: 0; }
-  .unitDesc { font-size: 12px; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 2px 0; }
+  .unitDesc { font-size: 12px; font-weight: 400; color: #cbd5e1; white-space: normal; line-height: 1.32; margin: 3px 0; }
   .unitCost { flex-shrink: 0; font-size: 13px; font-weight: 800; color: #facc15; text-align: right; min-width: 58px; }
   .unitBtn:disabled .unitCost { color: #94a3b8; }
   #qrPanel { margin-top: 12px; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 12px; text-align: center; }
@@ -64,7 +65,7 @@
 <div id="topHud" hidden>
   <div class="hudRow">
     <div class="pill" id="mePill">Waiting…</div>
-    <div style="display:flex;gap:6px;flex-shrink:0;">
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
       <div class="pill" id="turnPill">T1</div>
       <button class="sec sm" id="lobbyBtn">Menu</button>
     </div>
@@ -204,8 +205,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/qrcode.js"></script>
-<script src="net.js?v=5"></script>
-<script src="game.js?v=5"></script>
+<script src="net.js?v=6"></script>
+<script src="game.js?v=6"></script>
 <script>
 (() => {
   'use strict';
@@ -604,6 +605,8 @@
   const thumbCtx = thumbCv.getContext('2d');
 
   function getUnitThumb(defId, ringColor) {
+    const spriteUrl = Game.getSpriteUrl && Game.getSpriteUrl(defId);
+    if (spriteUrl) return spriteUrl;
     const key = defId + ':' + ringColor;
     if (thumbCache.has(key)) return thumbCache.get(key);
     const def = Game.UNITS[defId];
@@ -626,22 +629,30 @@
     let portal = (pc !== undefined) ? { c: pc, r: pr } : null;
     if (!portal) {
       for (let r = 0; r < state.rows; r++) for (let c = 0; c < state.cols; c++) {
-        if (state.tiles[r][c].s === 'P' && state.tiles[r][c].owner === ctrl) { portal = { c, r }; break; }
+        if (state.tiles[r][c].s === 'P' && state.tiles[r][c].owner === ctrl) {
+          if (!portal) portal = { c, r };
+          if (!unitAt(c, r)) { portal = { c, r }; break; }
+        }
       }
     }
     if (!portal) return;
     selectedPortal = portal;
+    const occ = unitAt(portal.c, portal.r);
+    const blocked = occ && (occ.owner === ctrl || Game.UNITS[occ.defId].cls !== 'Flying');
     const list = $('summonList');
-    list.innerHTML = '';
+    list.innerHTML = blocked
+      ? `<div style="background:rgba(217,119,6,0.2);border:1px solid rgba(251,191,36,0.5);color:#fde68a;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:10px;">Portal tile is occupied — move your unit off the Portal first to summon.</div>`
+      : '';
     $('drawerTitle').textContent = `${Game.FACTIONS[p.faction].name} Portal · ${p.mp} MP · Lv ${p.favour}`;
+    const ringMid = Game.RING_COLORS[p.color].mid;
     Game.getFactionUnits(p.faction).filter(d => !d.unbuyable).sort((a, b) => a.lv - b.lv || a.mp - b.mp).forEach(d => {
       const locked = d.lv > p.favour;
       const b = document.createElement('button');
       b.className = 'unitBtn';
-      b.disabled = locked || p.mp < d.mp;
+      b.disabled = locked || p.mp < d.mp || blocked;
       const rngTxt = `${d.rngMin}${d.rngMax > d.rngMin ? '–' + d.rngMax : ''}`;
       b.innerHTML = `
-        <img class="unitThumb" src="${getUnitThumb(d.id, p.color)}" alt="${d.name}" />
+        <img class="unitThumb" style="border-bottom:3px solid ${ringMid};" src="${getUnitThumb(d.id, p.color)}" alt="${d.name}" />
         <div class="unitMeta">
           <div><b>${d.name}</b> <small style="color:#94a3b8;">Lv${d.lv} ${d.cls}</small></div>
           <div class="unitDesc">${d.desc}</div>
