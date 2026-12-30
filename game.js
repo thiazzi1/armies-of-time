@@ -2062,7 +2062,7 @@
     const emitChange = () => cb.onChange && cb.onChange();
     const emitFx = item => cb.onFx && cb.onFx(item);
     const emitBanner = text => cb.onBanner && cb.onBanner(text);
-    const emitSound = (freq, dur, type, gain) => cb.onSound && cb.onSound(freq, dur, type, gain);
+    const emitSound = (kind, meta) => cb.onSound && cb.onSound(kind, meta);
 
     const countHumans = () => state.players.filter(p => p.kind !== 'bot').length;
     const countBots = () => state.players.filter(p => p.kind === 'bot').length;
@@ -2318,7 +2318,7 @@
         if (state.turn >= state.turnLimit) {
           phase = 'gameover';
           const sorted = [...state.players].sort((a, b) => b.vp - a.vp);
-          emitSound(660, 0.25, 'sine', 0.12);
+          emitSound('victory');
           emitChange();
           cb.onGameOver && cb.onGameOver(sorted);
           return;
@@ -2350,9 +2350,17 @@
       if (def.titanSmash && tile.t === 'M') { tile.t = 'O'; emitFx({ kind: 'text', c: tc, r: tr, text: 'SMASHED', color: '#f87171', dur: 0.9 }); }
       if (def.titanPlant && tile.t === 'O' && !tile.s) { tile.t = 'F'; emitFx({ kind: 'text', c: tc, r: tr, text: 'FOREST', color: '#34d399', dur: 0.9 }); }
 
-      emitSound(320, 0.06);
+      const moveStyle = def.cls === 'Flying' ? 'air' : (def.scale >= 1.28 ? 'heavy' : 'foot');
+      emitSound('move', { style: moveStyle });
       emitChange();
       return true;
+    }
+
+    function attackSoundStyle(def) {
+      if (def.cls === 'Mage' || def.cls === 'Helper' || def.id === 'us_sunpriest' || def.id === 'ru_shaman' || def.id === 'ru_blizzard' || def.id === 'cn_dragon') return 'magic';
+      if (def.cls === 'Titan' || def.scale >= 1.28 || def.id === 'ru_flak' || def.id === 'cn_bombard' || def.id === 'us_flametank') return 'blast';
+      if (def.cls === 'Ranger' || def.cls === 'Flying' || def.id === 'ru_streltsy' || def.id === 'us_mobster') return 'gun';
+      return 'melee';
     }
 
     function actAttack(owner, atkId, defId) {
@@ -2369,11 +2377,12 @@
         def.owner = owner;
         atk.hp = 0;
         emitFx({ kind: 'text', c: def.col, r: def.row, text: 'CONVERTED!', color: '#34d399', dur: 1.0 });
-        emitSound(740, 0.14);
+        emitSound('convert');
       } else {
         def.hp = res.defHpAfter;
+        const killed = def.hp <= 0;
         emitFx({ kind: 'text', c: def.col, r: def.row, text: `-${res.atkDmg}`, color: '#f87171', dur: 0.9 });
-        if (def.hp <= 0) {
+        if (killed) {
           if (!UNITS[def.defId].plant) {
             state.tiles[def.row][def.col].bones = true;
             atk.hp += 1; atk.maxHp += 1;
@@ -2383,7 +2392,7 @@
           emitFx({ kind: 'text', c: atk.col, r: atk.row, text: `-${res.defDmg}`, color: '#fb923c', dur: 0.9 });
           if (atk.hp <= 0 && !UNITS[atk.defId].plant) state.tiles[atk.row][atk.col].bones = true;
         }
-        emitSound(190, 0.1, 'sawtooth', 0.08);
+        emitSound('attack', { style: attackSoundStyle(UNITS[atk.defId]), kill: killed || atk.hp <= 0 });
       }
       state.units = state.units.filter(u => u.hp > 0);
       emitChange();
@@ -2403,10 +2412,10 @@
         tile.owner = owner;
         tile.cap = STRUCTURES[tile.s].str;
         emitFx({ kind: 'text', c: u.col, r: u.row, text: 'CAPTURED!', color: '#facc15', dur: 1.0 });
-        emitSound(620, 0.14);
+        emitSound('capture');
       } else {
         emitFx({ kind: 'text', c: u.col, r: u.row, text: `CAP -${u.hp}`, color: '#facc15', dur: 0.8 });
-        emitSound(420, 0.08);
+        emitSound('captureTick');
       }
       emitChange();
       return true;
@@ -2438,12 +2447,14 @@
       if (!spot) return false;
 
       p.mp -= def.mp;
+      let leveled = false;
       if (!def.core && def.lv === p.favour && p.favour < 5) {
         p.favour++;
+        leveled = true;
         emitFx({ kind: 'text', c: spot.c, r: spot.r, text: `FAVOUR LV ${p.favour}!`, color: '#38bdf8', dur: 1.2 });
       }
       spawnUnit(owner, defId, spot.c, spot.r, true);
-      emitSound(540, 0.1);
+      emitSound(leveled ? 'favour' : 'summon');
       emitChange();
       return true;
     }
@@ -2458,7 +2469,7 @@
         tile.s = 'P'; tile.owner = owner; tile.cap = STRUCTURES.P.str;
         u.hp = 0; state.units = state.units.filter(x => x.hp > 0);
         emitFx({ kind: 'text', c: u.col, r: u.row, text: 'NEW PORTAL!', color: '#a855f7', dur: 1.1 });
-        emitSound(680, 0.16); emitChange(); return true;
+        emitSound('favour'); emitChange(); return true;
       }
       if (def.rally) {
         let did = false;
@@ -2476,7 +2487,7 @@
             did = true;
           }
         }
-        if (did) { u.attacked = true; u.moved = true; emitSound(580, 0.1); emitChange(); return true; }
+        if (did) { u.attacked = true; u.moved = true; emitSound('ability'); emitChange(); return true; }
       }
       if (def.boost) {
         let did = false;
@@ -2487,17 +2498,17 @@
             emitFx({ kind: 'text', c: adj.col, r: adj.row, text: '+5 HP', color: '#34d399', dur: 0.9 });
           }
         }
-        if (did) { u.attacked = true; u.moved = true; emitSound(600, 0.1); emitChange(); return true; }
+        if (did) { u.attacked = true; u.moved = true; emitSound('ability'); emitChange(); return true; }
       }
       if (def.deployable && !u.deployed) {
         u.deployed = true; u.hp = 20; u.maxHp = 20; u.moved = true; u.attacked = true;
         emitFx({ kind: 'text', c: u.col, r: u.row, text: 'DEPLOYED', color: '#facc15', dur: 0.9 });
-        emitSound(300, 0.12); emitChange(); return true;
+        emitSound('deploy'); emitChange(); return true;
       }
       if (def.plant) {
         u.hp = 0; state.units = state.units.filter(x => x.hp > 0);
         emitFx({ kind: 'text', c: u.col, r: u.row, text: 'WITHERED', color: '#94a3b8', dur: 0.8 });
-        emitChange(); return true;
+        emitSound('tap'); emitChange(); return true;
       }
       return false;
     }
@@ -2608,9 +2619,254 @@
     };
   }
 
+  // =========================================================================
+  // INSPECTOR METADATA HELPERS (Unit Matchups, Traits & Terrain Info)
+  // =========================================================================
+  const TERRAIN_INFO = {
+    O: { name: 'Open Ground', def: 0, move: '1', note: 'Clear terrain — no defense bonus.' },
+    F: { name: 'Woodland',    def: 25, move: '2', note: '+25% Defense cover. Slows heavy ground units.' },
+    M: { name: 'Highlands',   def: 40, move: 'Impassable', note: 'Blocks ground units (Flying & Titans can cross).' },
+    W: { name: 'Water',       def: 0, move: 'Impassable', note: 'Crossable only by Amphibious & Flying units.' },
+    S: { name: 'Swamp',       def: -10, move: '2', note: '-10% Defense penalty & slow footing.' },
+    R: { name: 'Cobble Road', def: 0, move: '1', note: 'Fast paved march across the map.' },
+    B: { name: 'Footbridge',  def: 0, move: '1', note: 'Spans water for all ground forces.' }
+  };
+
+  function getTerrainInfo(tile) {
+    if (!tile) return TERRAIN_INFO.O;
+    const base = TERRAIN_INFO[tile.t] || TERRAIN_INFO.O;
+    if (tile.s && STRUCTURES[tile.s]) {
+      const st = STRUCTURES[tile.s];
+      return {
+        name: st.name,
+        isStructure: true,
+        structureId: tile.s,
+        def: Math.round((st.def || 0) * 100),
+        mp: st.mp,
+        vp: st.vp,
+        heal: st.heal || 0,
+        str: st.str,
+        cap: tile.cap,
+        owner: tile.owner,
+        note: `${st.mp} MP/t · ${st.vp} VP/t${st.heal ? ` · Heals +${st.heal} HP/t` : ''}${st.def ? ` · +${Math.round(st.def * 100)}% DEF` : ''}`
+      };
+    }
+    return { ...base, isStructure: false, owner: -1 };
+  }
+
+  function getUnitMatchups(defId) {
+    const def = UNITS[defId];
+    if (!def) return { strong: [], weak: [] };
+    const classes = ['Warrior', 'Skirmish', 'Ranger', 'Mage', 'Flying'];
+    const strong = [], weak = [];
+    for (const cls of classes) {
+      const m = getMatchupMult(def, { cls, id: '_probe' });
+      if (m >= 0.70) strong.push(`${cls} ${Math.round(m * 100)}%`);
+      else if (m > 0 && m <= 0.35) weak.push(`${cls} ${Math.round(m * 100)}%`);
+    }
+    return { strong, weak };
+  }
+
+  function getUnitTraits(unit) {
+    const def = UNITS[unit.defId || unit.id];
+    if (!def) return [];
+    const tags = [];
+    if (def.capture) tags.push('Capturer');
+    if (def.cls === 'Flying') tags.push('Flying');
+    if (def.cls === 'Titan') tags.push('Titan');
+    if (def.amphib) tags.push('Amphibious');
+    if (def.convert) tags.push('Hijack Convert');
+    if (def.openPortal) tags.push('Opens Portal');
+    if (def.rally) tags.push('Heal & Raise');
+    if (def.boost) tags.push('Boost +5 HP');
+    if (def.deployable) tags.push(unit.deployed ? 'Deployed (2–7 Rng)' : 'Deployable');
+    if (def.aura) tags.push(def.aura === 'strip' ? 'Strips Cover' : 'Panic Aura');
+    if (def.fog) tags.push('Blizzard Fog');
+    if (def.forestSpec) tags.push('Forest Mastery');
+    if (def.antiAir) tags.push('Anti-Air');
+    if (def.fire) tags.push('Fire');
+    if (def.decay) tags.push('-1 HP/turn');
+    if (def.plant) tags.push('Spreads +10 MP/t');
+    if (def.titanBurn) tags.push('Burns Forests');
+    if (def.titanSmash) tags.push('Smashes Mountains');
+    if (def.titanPlant) tags.push('Sprouts Forests');
+    return tags;
+  }
+
+  // =========================================================================
+  // SYNTHESIZED WEB AUDIO SFX ENGINE (Zero external MP3s, iOS-safe)
+  // =========================================================================
+  const AudioEngine = (() => {
+    let ctx = null, master = null, noiseBuf = null;
+    let muted = false;
+    try { muted = localStorage.getItem('aot-muted') === '1'; } catch {}
+
+    function ensureCtx() {
+      if (typeof window === 'undefined') return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) {
+        ctx = new AC();
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -16;
+        comp.ratio.value = 6;
+        master = ctx.createGain();
+        master.gain.value = muted ? 0 : 0.42;
+        master.connect(comp);
+        comp.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function getNoise(c) {
+      if (noiseBuf && noiseBuf.sampleRate === c.sampleRate) return noiseBuf;
+      const len = Math.floor(c.sampleRate * 0.45);
+      noiseBuf = c.createBuffer(1, len, c.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      return noiseBuf;
+    }
+
+    function tone(c, freq, endFreq, startOff, dur, type = 'triangle', vol = 0.22) {
+      const t0 = c.currentTime + startOff;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (endFreq && endFreq !== freq) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
+      }
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.012, dur * 0.25));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g); g.connect(master);
+      osc.start(t0); osc.stop(t0 + dur + 0.02);
+    }
+
+    function burst(c, startOff, dur, filterType, freq, vol = 0.20, q = 1.2) {
+      const t0 = c.currentTime + startOff;
+      const src = c.createBufferSource();
+      src.buffer = getNoise(c);
+      const flt = c.createBiquadFilter();
+      flt.type = filterType;
+      flt.frequency.setValueAtTime(freq, t0);
+      flt.Q.value = q;
+      const g = c.createGain();
+      g.gain.setValueAtTime(vol, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(flt); flt.connect(g); g.connect(master);
+      src.start(t0); src.stop(t0 + dur + 0.02);
+    }
+
+    function play(kind, meta = {}) {
+      if (muted) return;
+      const c = ensureCtx();
+      if (!c) return;
+      try {
+        switch (kind) {
+          case 'tap':
+            tone(c, 520, 390, 0, 0.035, 'triangle', 0.14);
+            break;
+          case 'select':
+            tone(c, 440, 660, 0, 0.055, 'triangle', 0.16);
+            tone(c, 880, 920, 0.02, 0.045, 'sine', 0.09);
+            break;
+          case 'error':
+            tone(c, 200, 140, 0, 0.07, 'triangle', 0.16);
+            tone(c, 160, 115, 0.075, 0.08, 'triangle', 0.14);
+            break;
+          case 'move':
+            if (meta.style === 'air') {
+              burst(c, 0, 0.20, 'bandpass', 900, 0.14, 2.2);
+              tone(c, 280, 440, 0, 0.16, 'sine', 0.08);
+            } else if (meta.style === 'heavy') {
+              tone(c, 92, 52, 0, 0.14, 'sawtooth', 0.16);
+              burst(c, 0, 0.14, 'lowpass', 280, 0.18, 1);
+            } else {
+              tone(c, 160, 95, 0, 0.06, 'triangle', 0.16);
+              tone(c, 140, 88, 0.075, 0.06, 'triangle', 0.13);
+            }
+            break;
+          case 'attack':
+            if (meta.style === 'blast') {
+              burst(c, 0, 0.28, 'lowpass', 420, 0.34, 0.8);
+              tone(c, 135, 38, 0, 0.24, 'sawtooth', 0.24);
+            } else if (meta.style === 'gun') {
+              burst(c, 0, 0.08, 'highpass', 1100, 0.26, 0.9);
+              tone(c, 420, 120, 0, 0.07, 'square', 0.12);
+              burst(c, 0.06, 0.06, 'bandpass', 1800, 0.16, 1.5);
+            } else if (meta.style === 'magic') {
+              [523, 659, 784, 1046].forEach((f, i) => tone(c, f, f * 1.06, i * 0.032, 0.14, 'sine', 0.14));
+              burst(c, 0.04, 0.14, 'bandpass', 2600, 0.10, 3);
+            } else {
+              burst(c, 0, 0.09, 'bandpass', 2200, 0.20, 1.8);
+              tone(c, 220, 82, 0.02, 0.11, 'sawtooth', 0.18);
+            }
+            if (meta.kill) {
+              tone(c, 110, 42, 0.10, 0.22, 'triangle', 0.24);
+            }
+            break;
+          case 'convert':
+            [440, 554, 659, 880].forEach((f, i) => tone(c, f, f * 1.02, i * 0.045, 0.16, 'sine', 0.16));
+            break;
+          case 'captureTick':
+            tone(c, 392, 440, 0, 0.07, 'triangle', 0.16);
+            tone(c, 523, 554, 0.06, 0.09, 'triangle', 0.15);
+            break;
+          case 'capture':
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(c, f, f, i * 0.065, 0.20, 'triangle', 0.18));
+            break;
+          case 'summon':
+            [293.66, 440, 587.33, 739.99].forEach((f, i) => tone(c, f, f * 1.02, i * 0.042, 0.18, 'sine', 0.15));
+            burst(c, 0, 0.18, 'bandpass', 1900, 0.08, 2.5);
+            break;
+          case 'favour':
+            [587.33, 739.99, 880, 1174.66].forEach((f, i) => tone(c, f, f, i * 0.06, 0.24, 'triangle', 0.19));
+            tone(c, 1174.66, 1174.66, 0.20, 0.30, 'sine', 0.12);
+            break;
+          case 'ability':
+            [493.88, 659.25, 987.77].forEach((f, i) => tone(c, f, f * 1.01, i * 0.05, 0.18, 'sine', 0.16));
+            break;
+          case 'deploy':
+            tone(c, 180, 110, 0, 0.09, 'square', 0.14);
+            tone(c, 260, 190, 0.08, 0.11, 'triangle', 0.16);
+            burst(c, 0.02, 0.09, 'lowpass', 700, 0.16, 1);
+            break;
+          case 'turn':
+            tone(c, 523.25, 523.25, 0, 0.10, 'triangle', 0.14);
+            tone(c, 659.25, 659.25, 0.08, 0.15, 'triangle', 0.16);
+            break;
+          case 'start':
+            [329.63, 392.0, 523.25, 659.25].forEach((f, i) => tone(c, f, f, i * 0.07, 0.22, 'triangle', 0.18));
+            break;
+          case 'victory':
+            [392.0, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(c, f, f, i * 0.085, 0.34, 'triangle', 0.20));
+            break;
+        }
+      } catch {}
+    }
+
+    function unlock() { ensureCtx(); }
+    function isMuted() { return muted; }
+    function setMuted(val) {
+      muted = !!val;
+      try { localStorage.setItem('aot-muted', muted ? '1' : '0'); } catch {}
+      if (master && ctx) master.gain.setValueAtTime(muted ? 0 : 0.42, ctx.currentTime);
+    }
+    function toggle() {
+      setMuted(!muted);
+      if (!muted) { unlock(); play('select'); }
+      return !muted;
+    }
+
+    return { play, unlock, isMuted, setMuted, toggle };
+  })();
+
   const Game = {
     FACTIONS, RING_COLORS, RING_ORDER, MAP_SIZES, STRUCTURES, THEMES, UNITS,
     getFactionUnits, getCoreUnit, getSprite, getSpriteUrl,
+    getTerrainInfo, getUnitMatchups, getUnitTraits, Audio: AudioEngine,
     getMatchupMult, getTerrainDef, isEnemyAuraActive, isInFog, hasLineOfSight, canAttack, computeDamage, computeCombat,
     getMoveCost, getUnitSpeed, getReachableTiles, getAttackTargets,
     generateMap, isoToScreen, screenToIso, drawBaseRing, drawUnit, drawBoard,

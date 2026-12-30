@@ -4,57 +4,354 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
 <link rel="icon" href="data:," />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <title>Armies of Time</title>
 <style>
-  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #141b16; color: #f8fafc; font: 16px system-ui, -apple-system, sans-serif; }
+  :root {
+    --bg-deep: #0b1116;
+    --panel: rgba(13, 19, 28, 0.88);
+    --panel-solid: #101824;
+    --card: rgba(24, 34, 48, 0.82);
+    --gold: #eab308;
+    --gold-hi: #fde047;
+    --gold-line: rgba(234, 179, 8, 0.34);
+    --line: rgba(255, 255, 255, 0.13);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none;
+    background: var(--bg-deep); color: var(--text);
+    font: 500 15px/1.4 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+  h1, h2, .brand { font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.02em; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
-  .overlay { position: fixed; inset: 0; padding: 18px; background: #121820; overflow-y: auto; z-index: 30; }
-  .wrap { max-width: 640px; margin: 0 auto; }
-  input { width: 100%; padding: 11px 12px; font: 700 16px system-ui, sans-serif; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: #0b1118; color: #fff; -webkit-user-select: text; user-select: text; }
-  select { background: #0b1118; color: #f8fafc; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; padding: 8px; font: 600 13px system-ui, sans-serif; min-height: 40px; }
-  button { min-height: 48px; padding: 10px 14px; border: 0; border-radius: 12px; font: 700 15px system-ui, sans-serif; color: #fff; background: #2563eb; cursor: pointer; touch-action: manipulation; }
-  button:hover { filter: brightness(1.08); }
-  button.sec { background: #1e293b; border: 1px solid rgba(255,255,255,0.18); }
-  button.gold { background: #d97706; }
-  button.green { background: #059669; }
-  button.danger { background: #dc2626; }
-  button.sm { min-height: 40px; padding: 6px 10px; font-size: 13px; border-radius: 9px; }
-  button:disabled { opacity: 0.4; cursor: not-allowed; }
-  .pRow { display: grid; grid-template-columns: 1.2fr 1fr 0.85fr auto; gap: 6px; align-items: center; padding: 8px; background: rgba(255,255,255,0.06); border-radius: 10px; margin-bottom: 8px; font-size: 14px; }
-  @media (max-width: 500px) { .pRow { grid-template-columns: 1fr 1fr auto; } .pRow .pName { grid-column: span 2; } }
-  .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
-  .opts label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #94a3b8; }
+
+  /* ---- Overlays & Lobby ---- */
+  .overlay {
+    position: fixed; inset: 0; padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    background:
+      radial-gradient(ellipse 90% 45% at 50% 0%, rgba(234, 179, 8, 0.16), transparent 68%),
+      radial-gradient(ellipse 80% 50% at 20% 85%, rgba(16, 185, 129, 0.12), transparent 65%),
+      linear-gradient(180deg, #0d1520 0%, #090e14 100%);
+    overflow-y: auto; z-index: 30;
+  }
+  .wrap { max-width: 600px; margin: 0 auto; }
+
+  .hero {
+    position: relative;
+    background: linear-gradient(160deg, rgba(24, 34, 48, 0.92), rgba(12, 18, 28, 0.95));
+    border: 1px solid var(--gold-line);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .heroTop { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .heroCrests { display: flex; align-items: center; gap: -6px; margin-top: 10px; }
+  .crestRow { display: flex; align-items: center; gap: 8px; }
+  .crest {
+    width: 38px; height: 38px; border-radius: 10px; object-fit: contain; padding: 2px;
+    background: radial-gradient(circle at 50% 60%, rgba(250,204,21,0.18), rgba(10,16,24,0.92));
+    border: 1px solid rgba(250,204,21,0.35);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+  }
+  .titleSub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+
+  .sectionCard {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .secHead {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em;
+    color: #cbd5e1; margin-bottom: 10px;
+  }
+
+  /* ---- Inputs & Tactile Buttons ---- */
+  input {
+    width: 100%; padding: 9px 11px; font: 700 14px 'Plus Jakarta Sans', system-ui, sans-serif;
+    border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(7, 11, 18, 0.85); color: #fff;
+    -webkit-user-select: text; user-select: text;
+    outline: none; transition: border-color 140ms;
+  }
+  input:focus { border-color: var(--gold); }
+  select {
+    background: rgba(8, 13, 20, 0.92); color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.18); border-radius: 10px;
+    padding: 8px 10px; font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif;
+    min-height: 40px; outline: none;
+  }
+  select:focus { border-color: var(--gold); }
+
+  button {
+    position: relative;
+    min-height: 46px; padding: 10px 14px; border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 12px; font: 700 14px 'Plus Jakarta Sans', system-ui, sans-serif;
+    color: #fff;
+    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.24);
+    cursor: pointer; touch-action: manipulation;
+    transition: transform 90ms ease, filter 120ms ease, box-shadow 140ms ease;
+  }
+  button:hover:not(:disabled) { filter: brightness(1.08); }
+  button:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+  button.sec {
+    background: linear-gradient(180deg, rgba(38,50,68,0.95) 0%, rgba(22,31,45,0.96) 100%);
+    border-color: rgba(255,255,255,0.16);
+  }
+  button.gold {
+    background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+    border-color: rgba(253,224,71,0.55);
+    color: #fffbeb;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+  }
+  button.green {
+    background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+    border-color: rgba(110,231,183,0.45);
+  }
+  button.danger {
+    background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+    border-color: rgba(252,165,165,0.45);
+  }
+  button.sm { min-height: 38px; padding: 6px 11px; font-size: 13px; border-radius: 10px; }
+  button.iconBtn { min-height: 38px; min-width: 38px; padding: 6px 9px; font-size: 16px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; }
+  button:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.25); }
+  @keyframes pulseGold {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(250,204,21,0.55), 0 4px 14px rgba(0,0,0,0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(250,204,21,0), 0 4px 18px rgba(245,158,11,0.45); }
+  }
+  button.pulse { animation: pulseGold 1.8s infinite; }
+
+  /* ---- Lobby Player Rows ---- */
+  .pRow {
+    display: grid; grid-template-columns: auto 1.25fr 1fr 0.85fr auto;
+    gap: 8px; align-items: center;
+    padding: 8px 10px;
+    background: rgba(15, 23, 34, 0.88);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; margin-bottom: 8px;
+  }
+  .pAvatar {
+    width: 40px; height: 40px; border-radius: 10px; object-fit: contain; padding: 2px;
+    background: radial-gradient(circle at 50% 62%, rgba(148,163,184,0.22), rgba(9,14,22,0.95));
+    border: 1px solid rgba(255,255,255,0.16);
+    flex-shrink: 0;
+  }
+  .pNameWrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .pNameInput {
+    padding: 5px 8px; font-size: 13px; border-radius: 8px; min-height: 30px;
+    background: rgba(7, 11, 18, 0.65); border-color: rgba(255,255,255,0.1);
+  }
+  .roleBadge {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800;
+    letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase;
+  }
+  .ringDot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  @media (max-width: 520px) {
+    .pRow { grid-template-columns: auto 1fr auto; }
+    .pRow select[data-f] { grid-column: 1 / 2; grid-column-end: 3; }
+    .pRow select[data-c] { grid-column: 3 / 4; }
+    .pRow button[data-del] { grid-row: 1; grid-column: 3; justify-self: end; }
+  }
+
+  /* ---- Visual Biome Chips & Options ---- */
+  .biomeGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .biomeChip {
+    min-height: 44px; padding: 6px 4px; font-size: 12px; font-weight: 700;
+    border-radius: 10px; background: rgba(12, 18, 28, 0.9);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    box-shadow: none;
+  }
+  .biomeChip.active {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, rgba(234,179,8,0.22), rgba(15,23,36,0.95));
+    box-shadow: 0 0 12px rgba(234,179,8,0.22);
+    color: #fef08a;
+  }
+  .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .opts label { display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .opts select { padding: 7px 6px; font-size: 12px; min-height: 38px; width: 100%; }
+
   .chipGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 16px; }
   .chip { min-height: 48px; background: #1e293b; border: 2px solid transparent; border-radius: 10px; padding: 8px; font-weight: 700; color: #e2e8f0; }
-  .chip.active { border-color: #facc15; background: #0f172a; }
-  #openGamesBanner { background: rgba(37,99,235,0.18); border: 1px solid rgba(56,189,248,0.45); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
-  #topHud { position: fixed; top: 8px; left: 8px; right: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 15; pointer-events: none; }
-  #topHud button { pointer-events: auto; }
+  .chip.active { border-color: var(--gold); background: #0f172a; }
+  #openGamesBanner { background: rgba(37,99,235,0.18); border: 1px solid rgba(56,189,248,0.45); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+
+  /* ---- In-Game HUD ---- */
+  #topHud {
+    position: fixed; top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px;
+    display: flex; flex-direction: column; gap: 6px; z-index: 15; pointer-events: none;
+  }
+  #topHud button, #topHud .pill { pointer-events: auto; }
   .hudRow { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .pill { background: rgba(10,16,24,0.88); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; pointer-events: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #pauseMenu { position: fixed; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center; background: rgba(8,12,18,0.82); backdrop-filter: blur(4px); padding: 18px; }
-  #pauseCard { background: #0f172a; border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; padding: 22px; width: min(340px, 100%); display: flex; flex-direction: column; gap: 10px; text-align: center; }
-  #scoreStrip { display: flex; gap: 6px; overflow-x: auto; pointer-events: auto; padding-bottom: 2px; }
-  .sc { background: rgba(10,16,24,0.84); border: 1px solid rgba(255,255,255,0.14); border-left: 4px solid #38bdf8; border-radius: 8px; padding: 4px 8px; font-size: 12px; white-space: nowrap; }
-  .sc.active { box-shadow: 0 0 0 1.5px #facc15; }
-  #note { position: fixed; top: 82px; left: 0; right: 0; text-align: center; font-weight: 800; color: #facc15; z-index: 16; pointer-events: none; text-shadow: 0 2px 6px #000; }
-  #zoomBar { position: fixed; right: 10px; bottom: 84px; display: flex; flex-direction: column; gap: 6px; z-index: 15; }
-  #zoomBar button { width: 48px; min-height: 48px; padding: 0; font-size: 22px; background: rgba(15,23,42,0.88); border: 1px solid rgba(255,255,255,0.2); }
-  #bottomBar { position: fixed; left: 8px; right: 8px; bottom: max(10px, env(safe-area-inset-bottom)); display: flex; gap: 8px; z-index: 15; }
-  #bottomBar button { flex: 1; }
-  #previewBox { position: fixed; left: 10px; right: 68px; bottom: 84px; background: rgba(10,16,24,0.92); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 10px 12px; z-index: 16; font-size: 13px; }
-  #drawer { position: fixed; left: 0; right: 0; bottom: 0; max-height: 68vh; background: #0f172a; border-top: 2px solid #38bdf8; border-radius: 18px 18px 0 0; padding: 14px; overflow-y: auto; z-index: 25; }
-  .unitBtn { display: flex; align-items: center; gap: 10px; width: 100%; background: #1e293b; border: 1px solid rgba(255,255,255,0.12); margin-bottom: 8px; padding: 8px 10px; text-align: left; }
-  .unitThumb { width: 56px; height: 56px; flex-shrink: 0; border-radius: 9px; object-fit: contain; padding: 2px; background: radial-gradient(circle at 50% 62%, rgba(148,163,184,0.28), rgba(15,23,42,0.94)); border: 1px solid rgba(255,255,255,0.14); display: block; }
+  .pill {
+    background: rgba(9, 14, 22, 0.86);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 11px; padding: 7px 11px; font-size: 13px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .pill.interactive { cursor: pointer; }
+  .pill.interactive:active { transform: scale(0.97); }
+  #turnPill { border-color: var(--gold-line); }
+
+  #scoreStrip { display: flex; gap: 6px; overflow-x: auto; pointer-events: auto; padding-bottom: 2px; scrollbar-width: none; }
+  #scoreStrip::-webkit-scrollbar { display: none; }
+  .sc {
+    background: rgba(9, 14, 22, 0.82); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.13); border-radius: 9px;
+    padding: 4px 9px; font-size: 12px; font-weight: 700; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+  }
+  .sc.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 14px rgba(234,179,8,0.28); background: rgba(20, 28, 40, 0.92); }
+  .scVp { color: var(--gold-hi); font-weight: 800; }
+
+  #note {
+    position: fixed; top: calc(max(8px, env(safe-area-inset-top)) + 84px); left: 16px; right: 16px;
+    text-align: center; font-weight: 800; font-size: 14px; color: #fef08a; z-index: 17; pointer-events: none;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.9), 0 0 18px rgba(0,0,0,0.7);
+  }
+
+  /* ---- Right Zoom & Focus Controls ---- */
+  #zoomBar {
+    position: fixed; right: 10px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 64px);
+    display: flex; flex-direction: column; gap: 7px; z-index: 15;
+  }
+  #zoomBar button {
+    width: 46px; min-height: 46px; padding: 0; font-size: 20px; border-radius: 13px;
+    background: rgba(11, 17, 26, 0.86); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .btnBadge {
+    position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px;
+    border-radius: 999px; background: var(--gold); color: #0f172a;
+    font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+
+  /* ---- Bottom Action Bar ---- */
+  #bottomBar {
+    position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom));
+    display: flex; gap: 8px; z-index: 15;
+  }
+  #bottomBar button { flex: 1; min-height: 50px; font-size: 15px; border-radius: 14px; }
+
+  /* ---- Rich Unit, Combat Forecast & Terrain Inspector Card ---- */
+  #previewBox {
+    position: fixed; left: 10px; right: 64px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 64px);
+    background: rgba(10, 16, 25, 0.93);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--gold-line);
+    border-radius: 15px; padding: 10px 11px; z-index: 16;
+    font-size: 12.5px; box-shadow: 0 12px 30px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+    max-width: 440px;
+  }
+  .inspTop { display: flex; gap: 10px; align-items: flex-start; }
+  .inspThumb {
+    width: 56px; height: 56px; flex-shrink: 0; border-radius: 11px; object-fit: contain; padding: 2px;
+    background: radial-gradient(circle at 50% 62%, rgba(148,163,184,0.24), rgba(8,13,20,0.96));
+    border: 1.5px solid rgba(255,255,255,0.2);
+  }
+  .inspBody { flex: 1; min-width: 0; }
+  .inspHeadRow { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .inspName { font-weight: 800; font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inspClose {
+    min-height: 24px; min-width: 24px; padding: 0 6px; font-size: 12px; border-radius: 7px;
+    background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.12); box-shadow: none; flex-shrink: 0;
+  }
+  .inspSub { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 1px; }
+  .hpWrap { display: flex; align-items: center; gap: 7px; margin: 5px 0 4px; }
+  .hpTrack { flex: 1; height: 7px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .hpFill { height: 100%; border-radius: 99px; transition: width 180ms; }
+  .hpTxt { font-size: 11px; font-weight: 800; color: #f8fafc; white-space: nowrap; }
+  .inspDesc { font-size: 12px; color: #e2e8f0; line-height: 1.32; margin: 3px 0 5px; }
+  .tagRow { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chipTag {
+    font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+    background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .chipTag.good { background: rgba(16,185,129,0.18); color: #6ee7b7; border-color: rgba(52,211,153,0.3); }
+  .chipTag.warn { background: rgba(245,158,11,0.2); color: #fde68a; border-color: rgba(251,191,36,0.35); }
+  .chipTag.bad  { background: rgba(239,68,68,0.2); color: #fca5a5; border-color: rgba(248,113,113,0.32); }
+  .chipTag.info { background: rgba(56,189,248,0.18); color: #bae6fd; border-color: rgba(56,189,248,0.3); }
+
+  /* Combat Forecast Layout */
+  .vsGrid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+  .vsSide { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .vsSide.right { flex-direction: row-reverse; text-align: right; }
+  .vsThumb { width: 44px; height: 44px; border-radius: 9px; object-fit: contain; padding: 2px; background: rgba(8,13,20,0.92); border: 1.5px solid rgba(255,255,255,0.2); flex-shrink: 0; }
+  .vsMid { font-weight: 900; font-size: 13px; color: var(--gold-hi); text-align: center; }
+
+  /* ---- Summon Drawer Bottom Sheet ---- */
+  #drawerBackdrop {
+    position: fixed; inset: 0; z-index: 24;
+    background: rgba(4, 8, 14, 0.58); backdrop-filter: blur(2px);
+  }
+  #drawer {
+    position: fixed; left: 0; right: 0; bottom: 0; max-height: 74vh;
+    background: linear-gradient(180deg, #121c2a 0%, #0b111a 100%);
+    border-top: 2px solid var(--gold);
+    border-radius: 22px 22px 0 0; padding: 10px 14px max(18px, env(safe-area-inset-bottom));
+    overflow-y: auto; z-index: 25;
+    box-shadow: 0 -16px 40px rgba(0,0,0,0.65);
+  }
+  .drawerHandle { width: 40px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.22); margin: 0 auto 10px; }
+  .favourBar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 10px; padding: 7px 10px; margin-bottom: 10px; font-size: 12px; color: #bae6fd;
+  }
+  .unitBtn {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    background: linear-gradient(180deg, rgba(30,42,58,0.92), rgba(18,26,38,0.96));
+    border: 1px solid rgba(255,255,255,0.12); margin-bottom: 8px; padding: 9px 10px;
+    text-align: left; box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+  }
+  .unitBtn:not(:disabled) { border-color: rgba(234,179,8,0.32); }
+  .unitThumb {
+    width: 58px; height: 58px; flex-shrink: 0; border-radius: 10px; object-fit: contain; padding: 2px;
+    background: radial-gradient(circle at 50% 62%, rgba(148,163,184,0.26), rgba(10,16,24,0.96));
+    border: 1px solid rgba(255,255,255,0.14); display: block;
+  }
   .unitMeta { flex: 1; min-width: 0; }
-  .unitDesc { font-size: 12px; font-weight: 400; color: #cbd5e1; white-space: normal; line-height: 1.32; margin: 3px 0; }
-  .unitCost { flex-shrink: 0; font-size: 13px; font-weight: 800; color: #facc15; text-align: right; min-width: 58px; }
+  .unitDesc { font-size: 12px; font-weight: 500; color: #cbd5e1; white-space: normal; line-height: 1.32; margin: 3px 0; }
+  .unitCost { flex-shrink: 0; font-size: 13px; font-weight: 800; color: var(--gold-hi); text-align: right; min-width: 60px; }
   .unitBtn:disabled .unitCost { color: #94a3b8; }
-  #qrPanel { margin-top: 12px; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 12px; text-align: center; }
-  #qrImg img { width: 156px; height: 156px; background: #fff; padding: 6px; border-radius: 8px; margin: 8px auto 0; display: block; }
-  #gameOver { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(8,12,18,0.86); padding: 18px; }
-  #gameOverCard { background: #0f172a; border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; padding: 24px; width: min(460px, 100%); text-align: center; }
+
+  /* ---- Modals (Pause Menu & Game Over) ---- */
+  #qrPanel { margin-top: 12px; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--line); border-radius: 12px; text-align: center; }
+  #qrImg img { width: 156px; height: 156px; background: #fff; padding: 6px; border-radius: 10px; margin: 8px auto 0; display: block; }
+  #pauseMenu, #gameOver {
+    position: fixed; inset: 0; z-index: 45;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(6, 10, 16, 0.80); backdrop-filter: blur(6px); padding: 18px;
+  }
+  #pauseCard, #gameOverCard {
+    background: linear-gradient(165deg, #141f2f 0%, #0b111a 100%);
+    border: 1px solid var(--gold-line); border-radius: 20px; padding: 22px;
+    width: min(390px, 100%); max-height: 88vh; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 10px; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+  .guideBox {
+    text-align: left; font-size: 12.5px; line-height: 1.45; color: #cbd5e1;
+    background: rgba(7, 11, 18, 0.72); border: 1px solid var(--line);
+    border-radius: 12px; padding: 11px 12px;
+  }
+  .guideBox b { color: #fef08a; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -64,10 +361,11 @@
 <!-- IN-GAME HUD -->
 <div id="topHud" hidden>
   <div class="hudRow">
-    <div class="pill" id="mePill">Waiting…</div>
+    <div class="pill interactive" id="mePill" title="Tap for income breakdown">Waiting…</div>
     <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
       <div class="pill" id="turnPill">T1</div>
-      <button class="sec sm" id="lobbyBtn">Menu</button>
+      <button class="sec iconBtn" id="soundHudBtn" title="Toggle Sound">🔊</button>
+      <button class="sec sm" id="lobbyBtn">☰ Menu</button>
     </div>
   </div>
   <div id="scoreStrip"></div>
@@ -75,149 +373,199 @@
 <div id="note"></div>
 
 <div id="zoomBar" hidden>
-  <button id="focusBtn" title="Focus / Next Unit">◎</button>
-  <button id="zoomInBtn">+</button>
-  <button id="zoomOutBtn">−</button>
+  <button id="focusBtn" title="Focus / Next Ready Unit">◎<span class="btnBadge" id="readyBadge" hidden>0</span></button>
+  <button id="zoomInBtn" title="Zoom In">+</button>
+  <button id="zoomOutBtn" title="Zoom Out">−</button>
 </div>
 
 <div id="previewBox" hidden></div>
 
 <div id="bottomBar" hidden>
-  <button class="sec" id="summonBtn">Summon</button>
+  <button class="sec" id="summonBtn">⚡ Summon<span class="btnBadge" id="summonBadge" hidden>0</span></button>
   <button class="green" id="actionBtn" hidden>Action</button>
   <button class="gold" id="endBtn">End Turn</button>
 </div>
 
 <!-- TIME PORTAL SUMMON DRAWER -->
+<div id="drawerBackdrop" hidden></div>
 <div id="drawer" hidden>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-    <b id="drawerTitle">Summon from Time Portal</b>
+  <div class="drawerHandle"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+    <b id="drawerTitle" class="brand" style="font-size:16px;color:#fef08a;">Time Portal</b>
     <button class="sec sm" id="closeDrawerBtn">Close</button>
   </div>
+  <div class="favourBar" id="drawerFavourBar"></div>
   <div id="summonList"></div>
 </div>
 
-<!-- CLEAN DIRECT LOBBY -->
+<!-- CLEAN GILDED LOBBY -->
 <div class="overlay" id="hostLobby">
   <div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-      <h1 style="margin:0;font-size:28px;">Armies of Time</h1>
-      <button class="sec sm" id="toggleQrBtn">Invite Phones</button>
+    <div class="hero">
+      <div class="heroTop">
+        <div style="min-width:0;">
+          <h1 style="margin:0;font-size:21px;line-height:1.15;color:#fef08a;white-space:nowrap;">Armies of Time</h1>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;">
+          <button class="sec iconBtn" id="soundLobbyBtn" title="Toggle Sound">🔊</button>
+          <button class="sec sm" id="toggleQrBtn">Invite</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+        <div style="display:flex;gap:5px;">
+          <img class="crest" style="width:30px;height:30px;" src="sprites/us_general.webp?v=7" alt="America" />
+          <img class="crest" style="width:30px;height:30px;" src="sprites/ru_boyar.webp?v=7" alt="Russia" />
+          <img class="crest" style="width:30px;height:30px;" src="sprites/cn_general.webp?v=7" alt="China" />
+        </div>
+        <div class="titleSub" style="margin:0;">America · Russia · China — Time-Portal Tactics</div>
+      </div>
+      <div id="qrPanel" hidden>
+        <div style="font-weight:700;font-size:13px;color:#fef08a;">Invite Phones on Same Wi-Fi</div>
+        <div id="joinUrl" style="font-size:12px;color:#94a3b8;margin-top:4px;word-break:break-all;">Starting host…</div>
+        <div id="qrImg"></div>
+      </div>
     </div>
 
     <!-- Appears automatically only when another open game is detected on Wi-Fi -->
     <div id="openGamesBanner" hidden>
-      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Join Open Game</div>
+      <div style="font-size:13px;font-weight:800;margin-bottom:6px;color:#bae6fd;">Join Open Game on Wi-Fi</div>
       <input id="joinName" maxlength="12" placeholder="Your Name" style="margin-bottom:8px;" />
       <div id="openGamesList"></div>
     </div>
 
-    <div style="display:flex;gap:8px;margin-bottom:10px;">
-      <button class="sec" id="addLocalBtn" style="flex:1;">+ Add Player</button>
-      <button class="sec" id="addBotBtn" style="flex:1;">+ Add Bot</button>
-    </div>
-    <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">
-      <span id="hostCount">0</span> / 6 total · 0–3 players, 0–3 bots
-    </div>
-
-    <div id="hostPlayerList"></div>
-
-    <div id="qrPanel" hidden>
-      <div style="font-weight:700;font-size:14px;">Invite Phones on Same Wi-Fi</div>
-      <div id="joinUrl" style="font-size:12px;color:#94a3b8;margin-top:4px;">Starting host…</div>
-      <div id="qrImg"></div>
+    <div class="sectionCard">
+      <div class="secHead">
+        <span>Roster (<span id="hostCount">0</span>/6)</span>
+        <span style="font-weight:600;color:#94a3b8;text-transform:none;letter-spacing:0;">0–3 players · 0–3 bots</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button class="sec" id="addLocalBtn" style="flex:1;">+ Add Player</button>
+        <button class="sec" id="addBotBtn" style="flex:1;">+ Add Bot</button>
+      </div>
+      <div id="hostPlayerList"></div>
     </div>
 
-    <div class="opts">
-      <label>Map Size
-        <select id="optSize">
-          <option value="small">Small (12×10)</option>
-          <option value="medium">Medium (15×12)</option>
-          <option value="large">Large (18×14)</option>
-        </select>
-      </label>
-      <label>Biome
-        <select id="optBiome">
-          <option value="temperate">Temperate</option>
-          <option value="desert">Desert</option>
-          <option value="frozen">Frozen</option>
-          <option value="swamp">Swamp</option>
-        </select>
-      </label>
-      <label>Turn Limit
-        <select id="optTurns">
-          <option value="15">15 Turns</option>
-          <option value="20" selected>20 Turns</option>
-          <option value="30">30 Turns</option>
-          <option value="40">40 Turns</option>
-        </select>
-      </label>
-      <label>Bot Speed
-        <select id="optBotSpeed">
-          <option value="480" selected>Normal</option>
-          <option value="160">Fast</option>
-        </select>
-      </label>
+    <div class="sectionCard">
+      <div class="secHead"><span>Battlefield Settings</span></div>
+      <div class="biomeGrid" id="biomeGrid">
+        <button type="button" class="biomeChip active" data-biome="temperate"><span>🌲</span><span>Temperate</span></button>
+        <button type="button" class="biomeChip" data-biome="desert"><span>🏜️</span><span>Desert</span></button>
+        <button type="button" class="biomeChip" data-biome="frozen"><span>❄️</span><span>Frozen</span></button>
+        <button type="button" class="biomeChip" data-biome="swamp"><span>🌿</span><span>Swamp</span></button>
+      </div>
+      <select id="optBiome" hidden>
+        <option value="temperate" selected>Temperate</option>
+        <option value="desert">Desert</option>
+        <option value="frozen">Frozen</option>
+        <option value="swamp">Swamp</option>
+      </select>
+      <div class="opts">
+        <label>Map Size
+          <select id="optSize">
+            <option value="small">Small (12×10)</option>
+            <option value="medium">Medium (15×12)</option>
+            <option value="large">Large (18×14)</option>
+          </select>
+        </label>
+        <label>Turn Limit
+          <select id="optTurns">
+            <option value="15">15 Turns</option>
+            <option value="20" selected>20 Turns</option>
+            <option value="30">30 Turns</option>
+            <option value="40">40 Turns</option>
+          </select>
+        </label>
+        <label>Bot Speed
+          <select id="optBotSpeed">
+            <option value="480" selected>Normal</option>
+            <option value="160">Fast</option>
+          </select>
+        </label>
+      </div>
     </div>
 
-    <button class="gold" id="hostStartBtn" style="width:100%;margin-top:14px;font-size:17px;">Start Match</button>
+    <button class="gold" id="hostStartBtn" style="width:100%;min-height:54px;font-size:17px;letter-spacing:0.02em;">Start Match</button>
   </div>
 </div>
 
 <!-- REMOTE CLIENT LOBBY PICKER -->
 <div class="overlay" id="lobbyWait" hidden>
   <div class="wrap">
-    <h2 style="margin:4px 0 6px;">Joined Lobby</h2>
-    <div style="color:#94a3b8;font-size:14px;margin-bottom:14px;">Pick your faction and team ring color.</div>
-    <div style="font-weight:700;font-size:14px;">Faction</div>
-    <div class="chipGrid" id="factionChips"></div>
-    <div style="font-weight:700;font-size:14px;">Team Ring Color</div>
-    <div class="chipGrid" id="colorChips"></div>
-    <div style="margin-top:16px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.06);font-size:14px;color:#cbd5e1;">
-      Waiting for the host to start…
+    <div class="sectionCard">
+      <h2 style="margin:4px 0 4px;color:#fef08a;">Joined Lobby</h2>
+      <div style="color:#94a3b8;font-size:13px;margin-bottom:14px;">Pick your faction and glowing team ring color.</div>
+      <div style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.06em;color:#cbd5e1;">Faction</div>
+      <div class="chipGrid" id="factionChips"></div>
+      <div style="font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:0.06em;color:#cbd5e1;">Team Ring Color</div>
+      <div class="chipGrid" id="colorChips"></div>
+      <div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.06);font-size:13px;color:#cbd5e1;">
+        Waiting for the host to start…
+      </div>
+      <button class="danger" id="leaveLobbyWaitBtn" style="width:100%;margin-top:14px;">Leave Lobby</button>
     </div>
-    <button class="danger" id="leaveLobbyWaitBtn" style="width:100%;margin-top:14px;">Leave Lobby</button>
   </div>
 </div>
 
-<!-- IN-GAME MENU -->
+<!-- IN-GAME PAUSE & GUIDE MENU -->
 <div id="pauseMenu" hidden>
   <div id="pauseCard">
-    <h2 style="margin:0 0 6px;font-size:22px;">Menu</h2>
-    <button id="resumeBtn">Resume</button>
-    <button class="gold" id="restartMatchBtn">Restart Match</button>
+    <h2 style="margin:0 0 2px;font-size:22px;color:#fef08a;">Battle Menu</h2>
+    <button class="gold" id="resumeBtn">Resume Match</button>
+    <button class="sec" id="soundMenuBtn">🔊 Sound: On</button>
+    <button class="sec" id="guideToggleBtn">📖 How to Play &amp; Matchups</button>
+    <div class="guideBox" id="guideBox" hidden>
+      <div><b>Combat Matchups:</b> Strong hits deal <b>90%</b> of your HP (50% neutral, 25% weak). Warrior &gt; Skirmish/Ranger, Mage &gt; Warrior, Ranger &gt; Mage/Flying, Skirmish &gt; Mage.</div>
+      <div style="margin-top:6px;"><b>Favour Levels:</b> Summon a non-core unit at your current Favour Lv to unlock the next tier (up to Lv 5 Titans!).</div>
+      <div style="margin-top:6px;"><b>Structures:</b> Capturers claim <b>Villages</b> (+25 MP/VP, heals +2 HP), <b>Towers</b> (+75 MP/VP, +30% DEF), and <b>Portals</b> (+50 MP/VP, summon point).</div>
+      <div style="margin-top:6px;"><b>Controls:</b> Tap any unit or tile to inspect it. Drag to pan, pinch to zoom, and tap an enemy twice to confirm an attack!</div>
+    </div>
+    <button class="sec" id="restartMatchBtn">↻ Restart Match</button>
     <button class="danger" id="leaveGameBtn">Back to Lobby</button>
   </div>
 </div>
 
-<!-- GAME OVER -->
+<!-- GAME OVER VICTORY PODIUM -->
 <div id="gameOver" hidden>
   <div id="gameOverCard">
-    <div style="font-size:12px;font-weight:700;color:#facc15;letter-spacing:0.08em;text-transform:uppercase;">Match Complete</div>
-    <h2 id="winnerTitle" style="font-size:28px;margin:8px 0 14px;">Victory!</h2>
-    <div id="finalStandings" style="text-align:left;margin-bottom:18px;"></div>
+    <div style="font-size:12px;font-weight:800;color:#facc15;letter-spacing:0.12em;text-transform:uppercase;">Match Complete</div>
+    <img id="winnerCrest" class="crest" style="width:68px;height:68px;margin:4px auto;" src="sprites/us_general.webp?v=7" alt="" />
+    <h2 id="winnerTitle" style="font-size:26px;margin:4px 0 10px;">Victory!</h2>
+    <div id="finalStandings" style="text-align:left;margin-bottom:12px;"></div>
     <div style="display:flex;gap:8px;justify-content:center;">
-      <button class="gold" id="playAgainBtn">Play Again</button>
-      <button class="sec" id="backLobbyBtn">Lobby</button>
+      <button class="gold" id="playAgainBtn" style="flex:1;">Play Again</button>
+      <button class="sec" id="backLobbyBtn" style="flex:1;">Lobby</button>
     </div>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/qrcode.js"></script>
-<script src="net.js?v=7"></script>
-<script src="game.js?v=7"></script>
+<script src="net.js?v=8"></script>
+<script src="game.js?v=8"></script>
 <script>
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
   const startTime = performance.now();
 
+  // Unlock Web Audio cleanly on first user interaction (iOS Safari requirement)
+  const unlockAudio = () => Game.Audio.unlock();
+  window.addEventListener('pointerdown', unlockAudio, { passive: true });
+  window.addEventListener('keydown', unlockAudio, { passive: true });
+
+  const FACTION_CREST = {
+    america: 'sprites/us_general.webp?v=7',
+    russia:  'sprites/ru_boyar.webp?v=7',
+    china:   'sprites/cn_general.webp?v=7'
+  };
+
   let mode = 'host'; // 'host' | 'client'
   let hostingNet = false;
   let me = -1, lastNo = 0, seqNo = Date.now();
   let state = null;
-  let selectedUnitId = null;
+  let selectedUnitId = null;     // Active friendly unit for commands
+  let inspectedUnitId = null;    // ANY unit tapped on battlefield (friend or foe!)
+  let inspectedTile = null;      // { c, r } when tapping empty tile/structure
   let selectedPortal = null;
   let pendingAttack = null;
   let fx = [];
@@ -237,7 +585,29 @@
 
   $('joinName').value = localStorage.getItem('aot-name') || '';
 
-  function showNote(text, ms = 1800) {
+  function syncSoundButtons() {
+    const on = !Game.Audio.isMuted();
+    $('soundHudBtn').textContent = on ? '🔊' : '🔇';
+    $('soundLobbyBtn').textContent = on ? '🔊' : '🔇';
+    $('soundMenuBtn').textContent = on ? '🔊 Sound: On' : '🔇 Sound: Off';
+  }
+  syncSoundButtons();
+  const onToggleSound = () => { Game.Audio.toggle(); syncSoundButtons(); };
+  $('soundHudBtn').onclick = onToggleSound;
+  $('soundLobbyBtn').onclick = onToggleSound;
+  $('soundMenuBtn').onclick = onToggleSound;
+
+  // Visual biome chip selector synced with hidden #optBiome
+  function setBiomeUI(val) {
+    $('optBiome').value = val;
+    document.querySelectorAll('#biomeGrid .biomeChip').forEach(b => b.classList.toggle('active', b.dataset.biome === val));
+  }
+  document.querySelectorAll('#biomeGrid .biomeChip').forEach(b => {
+    b.onclick = () => { Game.Audio.play('tap'); setBiomeUI(b.dataset.biome); };
+  });
+  $('optBiome').onchange = e => setBiomeUI(e.target.value);
+
+  function showNote(text, ms = 2200) {
     $('note').textContent = text;
     clearTimeout(noteTimer);
     if (ms > 0) noteTimer = setTimeout(() => { if ($('note').textContent === text) $('note').textContent = ''; }, ms);
@@ -255,7 +625,7 @@
   Object.values(Game.FACTIONS).forEach(f => {
     const b = document.createElement('button');
     b.className = 'chip'; b.dataset.faction = f.id; b.textContent = f.name;
-    b.onclick = () => Net.input({ cmd: 'config', faction: f.id }, true);
+    b.onclick = () => { Game.Audio.play('tap'); Net.input({ cmd: 'config', faction: f.id }, true); };
     fGrid.appendChild(b);
   });
   const cGrid = $('colorChips');
@@ -263,7 +633,7 @@
     const b = document.createElement('button');
     b.className = 'chip'; b.dataset.color = ck; b.textContent = Game.RING_COLORS[ck].label;
     b.style.borderBottom = `4px solid ${Game.RING_COLORS[ck].mid}`;
-    b.onclick = () => Net.input({ cmd: 'config', color: ck }, true);
+    b.onclick = () => { Game.Audio.play('tap'); Net.input({ cmd: 'config', color: ck }, true); };
     cGrid.appendChild(b);
   });
 
@@ -284,6 +654,11 @@
         if (actP && actP.kind === 'bot') focusTile(item.c, item.r, false);
       }
       if (hostingNet) try { Net.tell('all', { t: 'fx', item }); } catch {}
+    },
+    onSound(kind, meta) {
+      Game.Audio.play(kind, meta);
+      if (kind === 'attack' && navigator.vibrate) try { navigator.vibrate(meta && meta.kill ? [25, 30, 40] : 18); } catch {}
+      if (hostingNet) try { Net.tell('all', { t: 'sfx', kind, meta }); } catch {}
     },
     onBanner(text) { showNote(text, 2000); },
     onGameOver(sorted) {
@@ -340,19 +715,35 @@
     const list = $('hostPlayerList');
     list.innerHTML = '';
     ps.forEach((p, i) => {
+      const ringMid = Game.RING_COLORS[p.color].mid;
       const row = document.createElement('div');
       row.className = 'pRow';
-      row.style.borderLeft = `4px solid ${Game.RING_COLORS[p.color].mid}`;
-      const tag = p.kind === 'bot' ? 'BOT' : (p.kind === 'phone' ? (p.away ? 'AWAY' : 'PHONE') : 'PLAYER');
+      row.style.borderLeft = `4px solid ${ringMid}`;
+      const tag = p.kind === 'bot' ? 'AI BOT' : (p.kind === 'phone' ? (p.away ? 'AWAY' : 'PHONE') : 'HUMAN');
+      const nameHtml = p.kind === 'local'
+        ? `<input class="pNameInput" data-n="${i}" maxlength="12" value="${p.name.replace(/"/g, '&quot;')}" aria-label="Player name" />`
+        : `<b style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name}</b>`;
       row.innerHTML = `
-        <div class="pName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>${p.name}</b> <small style="color:#94a3b8;">${tag}</small></div>
+        <img class="pAvatar" style="border-bottom:3px solid ${ringMid};" src="${FACTION_CREST[p.faction] || FACTION_CREST.america}" alt="${p.faction}" />
+        <div class="pNameWrap">
+          ${nameHtml}
+          <span class="roleBadge"><span class="ringDot" style="background:${ringMid};box-shadow:0 0 8px ${ringMid};"></span>${tag}</span>
+        </div>
         <select data-f="${i}">${Object.values(Game.FACTIONS).map(f => `<option value="${f.id}" ${p.faction === f.id ? 'selected' : ''}>${f.name}</option>`).join('')}</select>
         <select data-c="${i}">${Game.RING_ORDER.map(ck => `<option value="${ck}" ${p.color === ck ? 'selected' : ''}>${Game.RING_COLORS[ck].label}</option>`).join('')}</select>
-        <button class="sec sm" data-del="${i}">✕</button>
+        <button class="sec sm" data-del="${i}" title="Remove">✕</button>
       `;
-      row.querySelector('[data-f]').onchange = e => engine.setPlayerConfig(i, { faction: e.target.value });
-      row.querySelector('[data-c]').onchange = e => engine.setPlayerConfig(i, { color: e.target.value });
-      row.querySelector('[data-del]').onclick = () => engine.removePlayer(i);
+      const nameInp = row.querySelector('[data-n]');
+      if (nameInp) {
+        nameInp.onchange = e => {
+          const val = e.target.value.trim() || `Player ${i + 1}`;
+          if (i === 0) try { localStorage.setItem('aot-name', val); } catch {}
+          engine.setPlayerConfig(i, { name: val });
+        };
+      }
+      row.querySelector('[data-f]').onchange = e => { Game.Audio.play('tap'); engine.setPlayerConfig(i, { faction: e.target.value }); };
+      row.querySelector('[data-c]').onchange = e => { Game.Audio.play('tap'); engine.setPlayerConfig(i, { color: e.target.value }); };
+      row.querySelector('[data-del]').onclick = () => { Game.Audio.play('tap'); engine.removePlayer(i); };
       list.appendChild(row);
     });
     $('addBotBtn').disabled = engine.countBots() >= 3 || ps.length >= 6;
@@ -362,13 +753,15 @@
   }
 
   $('toggleQrBtn').onclick = () => {
+    Game.Audio.play('tap');
     $('qrPanel').hidden = !$('qrPanel').hidden;
     if (!$('qrPanel').hidden) startHostingPhones();
   };
-  $('addBotBtn').onclick = () => engine.addBot();
-  $('addLocalBtn').onclick = () => engine.addLocalHuman();
+  $('addBotBtn').onclick = () => { Game.Audio.play('tap'); engine.addBot(); };
+  $('addLocalBtn').onclick = () => { Game.Audio.play('tap'); engine.addLocalHuman(); };
   $('hostStartBtn').onclick = () => {
-    selectedUnitId = null; pendingAttack = null; fx = []; lastFocusTurnKey = ''; cycleIdx = 0;
+    Game.Audio.unlock();
+    selectedUnitId = null; inspectedUnitId = null; inspectedTile = null; pendingAttack = null; fx = []; lastFocusTurnKey = ''; cycleIdx = 0;
     zoom = innerWidth < 640 ? 1.05 : 0.85;
     const ok = engine.startMatch({
       size: $('optSize').value,
@@ -377,37 +770,73 @@
       botSpeed: +$('optBotSpeed').value
     });
     if (ok) {
+      Game.Audio.play('start');
       $('hostLobby').hidden = true; $('gameOver').hidden = true;
       focusPlayer(state.active, true);
     }
   };
-  function openMenu() {
+
+  function closeDrawer() {
     $('drawer').hidden = true;
+    $('drawerBackdrop').hidden = true;
+  }
+  function openMenu() {
+    Game.Audio.play('tap');
+    closeDrawer();
+    $('guideBox').hidden = true;
     $('restartMatchBtn').hidden = mode !== 'host';
     $('leaveGameBtn').textContent = mode === 'host' ? 'Back to Lobby' : 'Leave Game';
     $('pauseMenu').hidden = false;
   }
   function leaveToLobby() {
+    Game.Audio.play('tap');
     $('pauseMenu').hidden = true;
-    $('drawer').hidden = true;
+    closeDrawer();
     $('gameOver').hidden = true;
     if (mode === 'client') {
       location.reload();
       return;
     }
     engine.stopBot();
-    selectedUnitId = null; pendingAttack = null; fx = []; lastFocusTurnKey = '';
+    selectedUnitId = null; inspectedUnitId = null; inspectedTile = null; pendingAttack = null; fx = []; lastFocusTurnKey = '';
     engine.backToLobby();
     $('hostLobby').hidden = false;
   }
 
   $('lobbyBtn').onclick = openMenu;
-  $('resumeBtn').onclick = () => { $('pauseMenu').hidden = true; };
+  $('resumeBtn').onclick = () => { Game.Audio.play('tap'); $('pauseMenu').hidden = true; };
+  $('pauseMenu').onclick = e => { if (e.target === $('pauseMenu')) { Game.Audio.play('tap'); $('pauseMenu').hidden = true; } };
+  $('guideToggleBtn').onclick = () => { Game.Audio.play('tap'); $('guideBox').hidden = !$('guideBox').hidden; };
   $('restartMatchBtn').onclick = () => { $('pauseMenu').hidden = true; if (mode === 'host') $('hostStartBtn').onclick(); };
   $('leaveGameBtn').onclick = leaveToLobby;
   $('leaveLobbyWaitBtn').onclick = () => location.reload();
   $('playAgainBtn').onclick = () => { if (mode === 'host') $('hostStartBtn').onclick(); };
   $('backLobbyBtn').onclick = leaveToLobby;
+  $('drawerBackdrop').onclick = () => { Game.Audio.play('tap'); closeDrawer(); };
+
+  // Tap resource pill for live income breakdown & Favour progress tip!
+  $('mePill').onclick = () => {
+    if (!state || state.phase !== 'playing') return;
+    Game.Audio.play('tap');
+    const ctrl = currentControllerIndex();
+    const idx = ctrl >= 0 ? ctrl : state.active;
+    const p = state.players[idx];
+    if (!p) return;
+    let mpInc = 0, vpInc = 0, ports = 0, vils = 0, twrs = 0;
+    for (let r = 0; r < state.rows; r++) for (let c = 0; c < state.cols; c++) {
+      const tile = state.tiles[r][c];
+      if (!tile.s || tile.owner !== idx) continue;
+      mpInc += Game.STRUCTURES[tile.s].mp;
+      vpInc += Game.STRUCTURES[tile.s].vp;
+      if (tile.s === 'P') ports++;
+      else if (tile.s === 'V') vils++;
+      else if (tile.s === 'T') twrs++;
+    }
+    const plants = state.units.filter(u => u.hp > 0 && u.owner === idx && Game.UNITS[u.defId].plant).length;
+    mpInc += plants * 10;
+    const favTip = p.favour < 5 ? ` · Summon a Lv${p.favour} unit to unlock Lv${p.favour + 1}` : ' · Max Favour Lv5!';
+    showNote(`+${mpInc} MP/t · +${vpInc} VP/t (${ports}P ${vils}V ${twrs}T)${favTip}`, 3200);
+  };
 
   // ---- Auto-discover open games on Wi-Fi (banner only shows if one is found!) ----
   if (typeof Peer === 'function') {
@@ -422,6 +851,7 @@
         b.style.marginBottom = '6px';
         b.textContent = `Join ${g.name || 'Game'} (${g.players}/${g.max})`;
         b.onclick = () => {
+          Game.Audio.play('tap');
           const name = $('joinName').value.trim() || 'Player';
           localStorage.setItem('aot-name', name);
           engine.stopBot();
@@ -445,10 +875,11 @@
     quiet(q) { if (q) showNote('Reconnecting…', 0); else if ($('note').textContent === 'Reconnecting…') $('note').textContent = ''; },
     msg(m) {
       if (mode !== 'client') return;
+      if (m.t === 'sfx' && m.kind) { Game.Audio.play(m.kind, m.meta); return; }
       if (m.t === 'fx' && m.item) {
         m.item.t0 = (performance.now() - startTime) / 1000;
         fx.push(m.item); if (fx.length > 30) fx.shift();
-        if (navigator.vibrate) navigator.vibrate(25);
+        if (navigator.vibrate) try { navigator.vibrate(20); } catch {}
         return;
       }
       if (m.t === 'gameover' && m.sorted) {
@@ -464,12 +895,18 @@
 
   function showGameOver(sorted) {
     const w = sorted[0];
+    const medals = ['🥇', '🥈', '🥉'];
+    $('winnerCrest').src = FACTION_CREST[w.faction] || FACTION_CREST.america;
+    $('winnerCrest').style.borderColor = Game.RING_COLORS[w.color].mid;
     $('winnerTitle').textContent = `${w.name} Wins!`;
     $('winnerTitle').style.color = Game.RING_COLORS[w.color].mid;
     $('finalStandings').innerHTML = sorted.map((p, i) => `
-      <div style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.06);margin-bottom:6px;border-left:4px solid ${Game.RING_COLORS[p.color].mid};">
-        <span><b>#${i + 1}</b> ${p.name} <small style="color:#94a3b8;">(${Game.FACTIONS[p.faction].name})</small></span>
-        <b>${p.vp} VP</b>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,0.06);margin-bottom:6px;border-left:4px solid ${Game.RING_COLORS[p.color].mid};">
+        <span style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:16px;">${medals[i] || '#' + (i + 1)}</span>
+          <span><b>${p.name}</b> <small style="color:#94a3b8;">(${Game.FACTIONS[p.faction].name})</small></span>
+        </span>
+        <b style="color:#fde047;">${p.vp} VP</b>
       </div>
     `).join('');
     $('playAgainBtn').hidden = mode !== 'host';
@@ -492,7 +929,7 @@
   function syncUI() {
     if (!state) return;
     if (state.phase === 'lobby') {
-      $('topHud').hidden = true; $('bottomBar').hidden = true; $('zoomBar').hidden = true; $('drawer').hidden = true; $('previewBox').hidden = true;
+      $('topHud').hidden = true; $('bottomBar').hidden = true; $('zoomBar').hidden = true; closeDrawer(); $('previewBox').hidden = true;
       if (mode === 'host') $('hostLobby').hidden = false;
       else {
         $('lobbyWait').hidden = false;
@@ -517,29 +954,53 @@
     const focusP = isMyTurn ? state.players[ctrl] : (mode === 'client' ? state.players[me] : actP);
 
     if (focusP) {
-      $('mePill').textContent = `${focusP.mp} MP · Lv ${focusP.favour}`;
-      $('mePill').style.borderLeft = `4px solid ${Game.RING_COLORS[focusP.color].mid}`;
+      const ringMid = Game.RING_COLORS[focusP.color].mid;
+      $('mePill').innerHTML = `<span class="ringDot" style="background:${ringMid};box-shadow:0 0 8px ${ringMid};"></span><span style="color:#fde047;">${focusP.mp} MP</span> <span style="color:#94a3b8;">·</span> <span style="color:#7dd3fc;">★ Lv ${focusP.favour}</span>`;
     }
     $('turnPill').textContent = isMyTurn ? `T${state.turn}/${state.turnLimit} · YOURS` : `T${state.turn}/${state.turnLimit} · ${actP ? actP.name : ''}`;
-    $('turnPill').style.color = isMyTurn ? '#facc15' : '#cbd5e1';
+    $('turnPill').style.color = isMyTurn ? '#fde047' : '#cbd5e1';
     $('endBtn').disabled = !isMyTurn;
     $('summonBtn').disabled = !isMyTurn;
+
+    // Smart ready-unit counter & affordable-summon counter
+    let readyCount = 0;
+    let affordableCount = 0;
+    let hasOpenPortal = false;
+    if (isMyTurn && focusP) {
+      readyCount = state.units.filter(u => u.hp > 0 && u.owner === ctrl && !u.paralyzed && (!u.moved || !u.attacked)).length;
+      for (let r = 0; r < state.rows; r++) for (let c = 0; c < state.cols; c++) {
+        if (state.tiles[r][c].s === 'P' && state.tiles[r][c].owner === ctrl) {
+          const occ = unitAt(c, r);
+          if (!occ || (occ.owner !== ctrl && Game.UNITS[occ.defId].cls === 'Flying')) hasOpenPortal = true;
+        }
+      }
+      if (hasOpenPortal) {
+        affordableCount = Game.getFactionUnits(focusP.faction).filter(d => !d.unbuyable && d.lv <= focusP.favour && d.mp <= focusP.mp).length;
+      }
+    }
+    $('readyBadge').hidden = readyCount <= 0;
+    $('readyBadge').textContent = String(readyCount);
+    $('summonBadge').hidden = affordableCount <= 0;
+    $('summonBadge').textContent = String(affordableCount);
+    // Pulse End Turn gently when you have no ready units left to move/attack
+    $('endBtn').classList.toggle('pulse', isMyTurn && readyCount === 0 && !hasOpenPortal);
 
     const turnKey = `${state.turn}:${state.active}`;
     if (turnKey !== lastFocusTurnKey) {
       const snap = lastFocusTurnKey === '';
       lastFocusTurnKey = turnKey;
       cycleIdx = 0;
+      if (!snap && isMyTurn) Game.Audio.play('turn');
       focusPlayer(state.active, snap);
     }
 
     const strip = $('scoreStrip');
     strip.innerHTML = '';
     state.players.forEach((p, i) => {
+      const ringMid = Game.RING_COLORS[p.color].mid;
       const el = document.createElement('div');
       el.className = 'sc' + (i === state.active ? ' active' : '');
-      el.style.borderLeftColor = Game.RING_COLORS[p.color].mid;
-      el.textContent = `${p.name}: ${p.vp}VP`;
+      el.innerHTML = `<span class="ringDot" style="background:${ringMid};box-shadow:0 0 6px ${ringMid};"></span><span>${p.name}</span> <span class="scVp">${p.vp} VP</span>`;
       strip.appendChild(el);
     });
     updateContextButton();
@@ -547,57 +1008,204 @@
 
   function unitAt(c, r) { return state && state.units.find(u => u.hp > 0 && u.col === c && u.row === r); }
 
+  function dismissInspector() {
+    Game.Audio.play('tap');
+    pendingAttack = null;
+    selectedUnitId = null;
+    inspectedUnitId = null;
+    inspectedTile = null;
+    updateContextButton();
+  }
+
+  // ---- Rich Unit, Combat Forecast & Terrain Inspector + Action Button ----
   function updateContextButton() {
     const btn = $('actionBtn'), prev = $('previewBox');
     btn.hidden = true;
+    if (!state || state.phase !== 'playing') { prev.hidden = true; return; }
     const ctrl = currentControllerIndex();
-    if (!state || ctrl < 0 || state.active !== ctrl) { prev.hidden = true; return; }
+    const isMyTurn = ctrl >= 0 && state.active === ctrl;
 
-    if (pendingAttack) {
-      const atk = state.units.find(u => u.id === pendingAttack.atk);
-      const def = state.units.find(u => u.id === pendingAttack.def);
+    // 1. COMBAT FORECAST CARD (when targeting an enemy in range!)
+    if (isMyTurn && pendingAttack) {
+      const atk = state.units.find(u => u.id === pendingAttack.atk && u.hp > 0);
+      const def = state.units.find(u => u.id === pendingAttack.def && u.hp > 0);
       if (atk && def && Game.canAttack(state, atk, def)) {
         const res = Game.computeCombat(state, atk, def);
+        const aDef = Game.UNITS[atk.defId], dDef = Game.UNITS[def.defId];
+        const aCol = Game.RING_COLORS[state.players[atk.owner].color].mid;
+        const dCol = Game.RING_COLORS[state.players[def.owner].color].mid;
+        const lethal = !res.convert && res.defHpAfter <= 0;
+        const defTileDef = Math.round(Game.getTerrainDef(state.tiles[def.row][def.col], dDef) * 100);
         prev.hidden = false;
         prev.innerHTML = res.convert
-          ? `<b>HIJACK / CONVERT</b> ${Game.UNITS[def.defId].name}! Frogman sacrifices itself.`
-          : `<b>${Game.UNITS[atk.defId].name}</b> → ${Game.UNITS[def.defId].name}: Deal <b>${res.atkDmg}</b> (${Math.round(res.atkMult * 100)}%) · Take <b>${res.defDmg}</b>`;
-        btn.hidden = false; btn.className = 'danger'; btn.textContent = 'Attack!';
-        btn.onclick = () => { sendCmd({ cmd: 'attack', atk: atk.id, def: def.id }); pendingAttack = null; prev.hidden = true; };
+          ? `
+            <div class="inspHeadRow" style="margin-bottom:4px;">
+              <b style="color:#6ee7b7;">🐸 HIJACK &amp; CONVERT</b>
+              <button class="inspClose" id="inspCloseBtn">✕</button>
+            </div>
+            <div class="inspDesc">Frogman sacrifices itself to permanently convert <b>${dDef.name}</b> (${def.hp} HP) to your side!</div>
+          `
+          : `
+            <div class="inspHeadRow" style="margin-bottom:6px;">
+              <span style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fde047;">⚔️ Combat Forecast ${lethal ? '· <span style="color:#f87171;">LETHAL KO!</span>' : ''}</span>
+              <button class="inspClose" id="inspCloseBtn">✕</button>
+            </div>
+            <div class="vsGrid">
+              <div class="vsSide">
+                <img class="vsThumb" style="border-color:${aCol};" src="${getUnitThumb(atk.defId, state.players[atk.owner].color)}" alt="" />
+                <div style="min-width:0;">
+                  <div style="font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${aDef.name}</div>
+                  <div style="font-size:11px;color:#cbd5e1;">${atk.hp}→<b style="color:${res.defDmg > 0 ? '#fb923c' : '#6ee7b7'};">${res.atkHpAfter} HP</b></div>
+                </div>
+              </div>
+              <div class="vsMid">
+                <div style="color:#f87171;font-size:14px;">-${res.atkDmg}</div>
+                <div style="font-size:10px;color:#94a3b8;">${Math.round(res.atkMult * 100)}%</div>
+              </div>
+              <div class="vsSide right">
+                <img class="vsThumb" style="border-color:${dCol};" src="${getUnitThumb(def.defId, state.players[def.owner].color)}" alt="" />
+                <div style="min-width:0;">
+                  <div style="font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${dDef.name}</div>
+                  <div style="font-size:11px;color:#cbd5e1;">${def.hp}→<b style="color:${lethal ? '#f87171' : '#fde047'};">${res.defHpAfter} HP</b></div>
+                </div>
+              </div>
+            </div>
+            <div class="tagRow" style="margin-top:6px;">
+              <span class="chipTag ${res.defDmg === 0 ? 'good' : 'warn'}">${res.defDmg === 0 ? 'No Counter-Attack' : `Counter: -${res.defDmg} HP`}</span>
+              ${defTileDef !== 0 ? `<span class="chipTag info">Cover: ${defTileDef > 0 ? '+' : ''}${defTileDef}% DEF</span>` : ''}
+              <span class="chipTag">Tap enemy again or Attack!</span>
+            </div>
+          `;
+        $('inspCloseBtn').onclick = dismissInspector;
+        btn.hidden = false; btn.className = 'danger'; btn.textContent = res.convert ? '🐸 Convert!' : '⚔️ Attack!';
+        btn.onclick = () => {
+          sendCmd({ cmd: 'attack', atk: atk.id, def: def.id });
+          pendingAttack = null;
+          if (!state.units.some(u => u.id === def.id && u.hp > 0)) inspectedUnitId = null;
+          updateContextButton();
+        };
         return;
       }
       pendingAttack = null;
     }
 
-    const sel = state.units.find(u => u.id === selectedUnitId && u.hp > 0);
-    if (!sel || sel.owner !== ctrl || sel.attacked || sel.paralyzed) { prev.hidden = true; return; }
-    const def = Game.UNITS[sel.defId];
-    const tile = state.tiles[sel.row][sel.col];
-    prev.hidden = false;
-    prev.innerHTML = `<b>${def.name}</b> · ${sel.hp}/${sel.maxHp} HP · ${def.cls} · ${def.desc}`;
+    // 2. UNIT INSPECTOR CARD (works for ANY unit — yours, enemy, acted, or during bot turns!)
+    const targetId = inspectedUnitId || selectedUnitId;
+    const u = state.units.find(x => x.id === targetId && x.hp > 0);
+    if (u) {
+      const def = Game.UNITS[u.defId];
+      const ownerP = state.players[u.owner];
+      const ringMid = ownerP ? Game.RING_COLORS[ownerP.color].mid : '#38bdf8';
+      const tile = state.tiles[u.row] && state.tiles[u.row][u.col];
+      const tInfo = Game.getTerrainInfo(tile);
+      const tileDefPct = tile ? Math.round(Game.getTerrainDef(tile, def) * 100) : 0;
+      const traits = Game.getUnitTraits(u);
+      const matchups = Game.getUnitMatchups(u.defId);
+      const spd = Game.getUnitSpeed(u);
+      const rngMin = u.deployed ? 2 : def.rngMin;
+      const rngMax = u.deployed ? 7 : def.rngMax;
+      const rngTxt = `${rngMin}${rngMax > rngMin ? '–' + rngMax : ''}`;
+      const hpPct = Math.max(0, Math.min(100, (u.hp / Math.max(1, u.maxHp)) * 100));
+      const hpCol = hpPct > 55 ? '#22c55e' : (hpPct > 28 ? '#f59e0b' : '#ef4444');
+      const isMine = ctrl >= 0 && u.owner === ctrl;
 
-    if (def.capture && tile.s && tile.owner !== ctrl) {
-      btn.hidden = false; btn.className = 'green'; btn.textContent = `Capture (-${sel.hp})`;
-      btn.onclick = () => sendCmd({ cmd: 'capture', id: sel.id });
-    } else if (def.openPortal && tile.t === 'O' && !tile.s) {
-      btn.hidden = false; btn.className = 'green'; btn.textContent = 'Open Portal';
-      btn.onclick = () => sendCmd({ cmd: 'ability', id: sel.id });
-    } else if (def.rally) {
-      btn.hidden = false; btn.className = 'green'; btn.textContent = 'Rally';
-      btn.onclick = () => sendCmd({ cmd: 'ability', id: sel.id });
-    } else if (def.boost) {
-      btn.hidden = false; btn.className = 'green'; btn.textContent = 'Boost +5';
-      btn.onclick = () => sendCmd({ cmd: 'ability', id: sel.id });
-    } else if (def.deployable && !sel.deployed) {
-      btn.hidden = false; btn.className = 'green'; btn.textContent = 'Deploy';
-      btn.onclick = () => sendCmd({ cmd: 'ability', id: sel.id });
-    } else if (def.plant) {
-      btn.hidden = false; btn.className = 'danger'; btn.textContent = 'Wither';
-      btn.onclick = () => sendCmd({ cmd: 'ability', id: sel.id });
+      let statusLabel = '', statusClass = 'info';
+      if (u.paralyzed) { statusLabel = 'Paralyzed'; statusClass = 'bad'; }
+      else if (u.moved && u.attacked) { statusLabel = 'Acted'; statusClass = ''; }
+      else if (u.moved) { statusLabel = 'Can Attack'; statusClass = 'warn'; }
+      else { statusLabel = 'Ready'; statusClass = 'good'; }
+
+      prev.hidden = false;
+      prev.innerHTML = `
+        <div class="inspTop">
+          <img class="inspThumb" style="border-color:${ringMid};box-shadow:0 0 12px ${ringMid}44;" src="${getUnitThumb(u.defId, ownerP ? ownerP.color : 'blue')}" alt="${def.name}" />
+          <div class="inspBody">
+            <div class="inspHeadRow">
+              <div class="inspName">${def.name}</div>
+              <button class="inspClose" id="inspCloseBtn">✕</button>
+            </div>
+            <div class="inspSub">
+              <span class="ringDot" style="background:${ringMid};"></span>
+              <b style="color:#f8fafc;">${ownerP ? ownerP.name : 'Unknown'}</b>
+              <span>·</span>
+              <span>${Game.FACTIONS[def.faction].name} Lv${def.lv} ${def.cls}</span>
+              ${isMine && isMyTurn ? `<span class="chipTag ${statusClass}" style="padding:1px 5px;">${statusLabel}</span>` : ''}
+            </div>
+            <div class="hpWrap">
+              <div class="hpTrack"><div class="hpFill" style="width:${hpPct}%;background:${hpCol};"></div></div>
+              <span class="hpTxt">${u.hp}/${u.maxHp} HP${u.boost ? ' (+)' : ''}</span>
+            </div>
+            <div class="inspDesc">${def.desc}</div>
+          </div>
+        </div>
+        <div class="tagRow">
+          <span class="chipTag">Spd ${spd}</span>
+          <span class="chipTag">Rng ${rngTxt}</span>
+          ${def.mp ? `<span class="chipTag">${def.mp} MP</span>` : ''}
+          <span class="chipTag ${tileDefPct > 0 ? 'good' : (tileDefPct < 0 ? 'bad' : '')}">${tInfo.name}${tileDefPct !== 0 ? ` (${tileDefPct > 0 ? '+' : ''}${tileDefPct}% DEF)` : ''}</span>
+          ${traits.map(tr => `<span class="chipTag info">${tr}</span>`).join('')}
+          ${matchups.strong.length ? `<span class="chipTag good">▲ ${matchups.strong.slice(0, 2).join(', ')}</span>` : ''}
+          ${matchups.weak.length ? `<span class="chipTag bad">▼ ${matchups.weak.slice(0, 2).join(', ')}</span>` : ''}
+        </div>
+      `;
+      $('inspCloseBtn').onclick = dismissInspector;
+
+      // Contextual action button if it's our turn & our ready unit
+      if (isMyTurn && isMine && !u.attacked && !u.paralyzed) {
+        if (def.capture && tile && tile.s && tile.owner !== ctrl) {
+          btn.hidden = false; btn.className = 'green'; btn.textContent = `🚩 Capture (-${u.hp})`;
+          btn.onclick = () => sendCmd({ cmd: 'capture', id: u.id });
+        } else if (def.openPortal && tile && tile.t === 'O' && !tile.s) {
+          btn.hidden = false; btn.className = 'green'; btn.textContent = '🌀 Open Portal';
+          btn.onclick = () => sendCmd({ cmd: 'ability', id: u.id });
+        } else if (def.rally) {
+          btn.hidden = false; btn.className = 'green'; btn.textContent = '✚ Rally';
+          btn.onclick = () => sendCmd({ cmd: 'ability', id: u.id });
+        } else if (def.boost) {
+          btn.hidden = false; btn.className = 'green'; btn.textContent = '🧪 Boost +5';
+          btn.onclick = () => sendCmd({ cmd: 'ability', id: u.id });
+        } else if (def.deployable && !u.deployed) {
+          btn.hidden = false; btn.className = 'green'; btn.textContent = '🎯 Deploy';
+          btn.onclick = () => sendCmd({ cmd: 'ability', id: u.id });
+        } else if (def.plant) {
+          btn.hidden = false; btn.className = 'danger'; btn.textContent = '🌿 Wither';
+          btn.onclick = () => sendCmd({ cmd: 'ability', id: u.id });
+        }
+      }
+      return;
     }
+
+    // 3. TERRAIN / STRUCTURE INSPECTOR CARD (when tapping an empty tile or building)
+    if (inspectedTile && state.tiles[inspectedTile.r] && state.tiles[inspectedTile.r][inspectedTile.c]) {
+      const tile = state.tiles[inspectedTile.r][inspectedTile.c];
+      const info = Game.getTerrainInfo(tile);
+      const ownerP = info.owner >= 0 ? state.players[info.owner] : null;
+      const ringMid = ownerP ? Game.RING_COLORS[ownerP.color].mid : '#94a3b8';
+      prev.hidden = false;
+      prev.innerHTML = `
+        <div class="inspHeadRow">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span class="ringDot" style="background:${ringMid};"></span>
+            <b style="font-size:13.5px;color:#fff;">${info.name}</b>
+            ${info.isStructure ? `<span class="chipTag ${ownerP ? 'info' : ''}">${ownerP ? ownerP.name : 'Neutral'}</span>` : ''}
+          </div>
+          <button class="inspClose" id="inspCloseBtn">✕</button>
+        </div>
+        <div class="inspDesc" style="margin-top:4px;">${info.note}</div>
+        <div class="tagRow">
+          ${info.isStructure ? `<span class="chipTag warn">Capture Str: ${info.cap}/${info.str}</span>` : `<span class="chipTag">Move Cost: ${info.move}</span>`}
+          ${info.def !== 0 ? `<span class="chipTag ${info.def > 0 ? 'good' : 'bad'}">${info.def > 0 ? '+' : ''}${info.def}% DEF</span>` : ''}
+          ${tile.bones ? `<span class="chipTag info">Fallen Unit Bones</span>` : ''}
+        </div>
+      `;
+      $('inspCloseBtn').onclick = dismissInspector;
+      return;
+    }
+
+    prev.hidden = true;
   }
 
-  // Single reused offscreen canvas for summon drawer thumbnails (iOS-safe)
+  // Single reused offscreen canvas for summon drawer & inspector fallback thumbnails (iOS-safe)
   const thumbCache = new Map();
   const thumbCv = document.createElement('canvas');
   thumbCv.width = 104;
@@ -612,7 +1220,6 @@
     const def = Game.UNITS[defId];
     thumbCtx.clearRect(0, 0, 104, 104);
     Game.drawBaseRing(thumbCtx, 52, 82, 62, ringColor, false, 0, Math.min(1.25, def.scale));
-    // Normalize tall/large units slightly so every silhouette fits cleanly inside the 52×52 frame
     const thumbSize = def.cls === 'Flying' ? 40 : Math.min(54, 48 / Math.max(0.85, def.scale * 0.72));
     Game.drawUnit(thumbCtx, { defId, hp: def.hp, maxHp: def.hp }, 52, 82, thumbSize, 0, {
       animate: false, showHp: false, altitude: 0.65
@@ -625,6 +1232,7 @@
   function openSummonDrawer(pc, pr) {
     const ctrl = currentControllerIndex();
     if (!state || ctrl < 0 || state.active !== ctrl) return;
+    Game.Audio.play('tap');
     const p = state.players[ctrl];
     let portal = (pc !== undefined) ? { c: pc, r: pr } : null;
     if (!portal) {
@@ -635,7 +1243,7 @@
         }
       }
     }
-    if (!portal) return;
+    if (!portal) { Game.Audio.play('error'); showNote('You have no Time Portal to summon from!'); return; }
     selectedPortal = portal;
     const occ = unitAt(portal.c, portal.r);
     const blocked = occ && (occ.owner === ctrl || Game.UNITS[occ.defId].cls !== 'Flying');
@@ -643,7 +1251,11 @@
     list.innerHTML = blocked
       ? `<div style="background:rgba(217,119,6,0.2);border:1px solid rgba(251,191,36,0.5);color:#fde68a;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:10px;">Portal tile is occupied — move your unit off the Portal first to summon.</div>`
       : '';
-    $('drawerTitle').textContent = `${Game.FACTIONS[p.faction].name} Portal · ${p.mp} MP · Lv ${p.favour}`;
+    $('drawerTitle').textContent = `${Game.FACTIONS[p.faction].name} Time Portal`;
+    $('drawerFavourBar').innerHTML = `
+      <span><b style="color:#fde047;">${p.mp} MP</b> · <b>★ Favour Lv ${p.favour}/5</b></span>
+      <span style="color:#94a3b8;">${p.favour < 5 ? `Summon Lv${p.favour} unit → Lv${p.favour + 1}` : 'Max Tier Unlocked!'}</span>
+    `;
     const ringMid = Game.RING_COLORS[p.color].mid;
     Game.getFactionUnits(p.faction).filter(d => !d.unbuyable).sort((a, b) => a.lv - b.lv || a.mp - b.mp).forEach(d => {
       const locked = d.lv > p.favour;
@@ -651,18 +1263,24 @@
       b.className = 'unitBtn';
       b.disabled = locked || p.mp < d.mp || blocked;
       const rngTxt = `${d.rngMin}${d.rngMax > d.rngMin ? '–' + d.rngMax : ''}`;
+      const levelsUp = !d.core && d.lv === p.favour && p.favour < 5;
       b.innerHTML = `
         <img class="unitThumb" style="border-bottom:3px solid ${ringMid};" src="${getUnitThumb(d.id, p.color)}" alt="${d.name}" />
         <div class="unitMeta">
-          <div><b>${d.name}</b> <small style="color:#94a3b8;">Lv${d.lv} ${d.cls}</small></div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <b>${d.name}</b>
+            <small style="color:#94a3b8;">Lv${d.lv} ${d.cls}</small>
+            ${levelsUp ? '<span class="chipTag info" style="padding:1px 5px;font-size:10px;">★ Lv Up</span>' : ''}
+          </div>
           <div class="unitDesc">${d.desc}</div>
           <small style="color:#94a3b8;">${d.hp} HP · Spd ${d.spd} · Rng ${rngTxt}</small>
         </div>
-        <div class="unitCost">${locked ? 'Lv ' + d.lv : d.mp + ' MP'}</div>
+        <div class="unitCost">${locked ? '🔒 Lv ' + d.lv : d.mp + ' MP'}</div>
       `;
-      b.onclick = () => { sendCmd({ cmd: 'summon', c: selectedPortal.c, r: selectedPortal.r, defId: d.id }); $('drawer').hidden = true; };
+      b.onclick = () => { sendCmd({ cmd: 'summon', c: selectedPortal.c, r: selectedPortal.r, defId: d.id }); closeDrawer(); };
       list.appendChild(b);
     });
+    $('drawerBackdrop').hidden = false;
     $('drawer').hidden = false;
   }
 
@@ -710,13 +1328,19 @@
   }
   function cycleNextUnit() {
     if (!state) return;
+    Game.Audio.play('select');
     const ctrl = currentControllerIndex();
     const owner = ctrl >= 0 ? ctrl : state.active;
-    const units = state.units.filter(u => u.hp > 0 && u.owner === owner);
-    if (!units.length) { focusPlayer(owner, false); return; }
-    const u = units[cycleIdx % units.length];
+    const allUnits = state.units.filter(u => u.hp > 0 && u.owner === owner);
+    const readyUnits = allUnits.filter(u => !u.paralyzed && (!u.moved || !u.attacked));
+    const pool = readyUnits.length ? readyUnits : allUnits;
+    if (!pool.length) { focusPlayer(owner, false); return; }
+    const u = pool[cycleIdx % pool.length];
     cycleIdx++;
-    if (ctrl >= 0 && owner === state.active) { selectedUnitId = u.id; updateContextButton(); }
+    inspectedTile = null;
+    inspectedUnitId = u.id;
+    if (ctrl >= 0 && owner === state.active) selectedUnitId = u.id;
+    updateContextButton();
     focusTile(u.col, u.row, false);
   }
   function zoomAt(screenX, screenY, newZoom) {
@@ -733,11 +1357,16 @@
   }
 
   $('summonBtn').onclick = () => openSummonDrawer();
-  $('closeDrawerBtn').onclick = () => { $('drawer').hidden = true; };
-  $('endBtn').onclick = () => { pendingAttack = null; selectedUnitId = null; $('drawer').hidden = true; sendCmd({ cmd: 'end' }); };
+  $('closeDrawerBtn').onclick = () => { Game.Audio.play('tap'); closeDrawer(); };
+  $('endBtn').onclick = () => {
+    Game.Audio.play('tap');
+    pendingAttack = null; selectedUnitId = null; inspectedUnitId = null; inspectedTile = null;
+    closeDrawer();
+    sendCmd({ cmd: 'end' });
+  };
   $('focusBtn').onclick = cycleNextUnit;
-  $('zoomInBtn').onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, zoom * 1.28);
-  $('zoomOutBtn').onclick = () => zoomAt(innerWidth / 2, innerHeight / 2, zoom / 1.28);
+  $('zoomInBtn').onclick = () => { Game.Audio.play('tap'); zoomAt(innerWidth / 2, innerHeight / 2, zoom * 1.28); };
+  $('zoomOutBtn').onclick = () => { Game.Audio.play('tap'); zoomAt(innerWidth / 2, innerHeight / 2, zoom / 1.28); };
 
   const cv = $('cv');
   function getCam(cssW, cssH) {
@@ -805,6 +1434,10 @@
       const tile = Game.screenToIso(e.clientX, e.clientY, getCam(innerWidth, innerHeight));
       if (tile.c >= 0 && tile.r >= 0 && tile.c < state.cols && tile.r < state.rows) {
         handleTileTap(tile.c, tile.r);
+      } else {
+        // Tapping outside the island clears selection & closes inspector
+        pendingAttack = null; selectedUnitId = null; inspectedUnitId = null; inspectedTile = null;
+        updateContextButton();
       }
     }
   }
@@ -822,20 +1455,66 @@
 
   function handleTileTap(c, r) {
     const ctrl = currentControllerIndex();
+    const isMyTurn = ctrl >= 0 && state.active === ctrl;
     const clicked = unitAt(c, r);
     const sel = state.units.find(u => u.id === selectedUnitId && u.hp > 0);
-    if (ctrl >= 0 && state.active === ctrl && sel && sel.owner === ctrl) {
+
+    // 1. If our unit is selected and we tap a valid enemy target:
+    //    First tap opens Combat Forecast; tapping the SAME enemy again executes the attack!
+    if (isMyTurn && sel && sel.owner === ctrl) {
       if (clicked && clicked.owner !== ctrl && Game.canAttack(state, sel, clicked)) {
-        pendingAttack = { atk: sel.id, def: clicked.id }; updateContextButton(); return;
+        if (pendingAttack && pendingAttack.atk === sel.id && pendingAttack.def === clicked.id) {
+          sendCmd({ cmd: 'attack', atk: sel.id, def: clicked.id });
+          pendingAttack = null;
+          inspectedUnitId = null;
+          updateContextButton();
+          return;
+        }
+        Game.Audio.play('select');
+        pendingAttack = { atk: sel.id, def: clicked.id };
+        inspectedTile = null;
+        updateContextButton();
+        return;
       }
       if (!clicked && !sel.moved && Game.getReachableTiles(state, sel).has(c + ',' + r)) {
-        sendCmd({ cmd: 'move', id: sel.id, c, r }); pendingAttack = null; return;
+        sendCmd({ cmd: 'move', id: sel.id, c, r });
+        pendingAttack = null;
+        inspectedUnitId = sel.id;
+        inspectedTile = null;
+        return;
       }
     }
+
     pendingAttack = null;
-    if (ctrl >= 0 && clicked && clicked.owner === ctrl) selectedUnitId = clicked.id;
-    else if (ctrl >= 0 && !clicked && state.tiles[r][c].s === 'P' && state.tiles[r][c].owner === ctrl) openSummonDrawer(c, r);
-    else selectedUnitId = null;
+
+    // 2. Tap ANY unit (friendly OR enemy, any turn!) -> open Unit Inspector Card
+    if (clicked) {
+      Game.Audio.play('select');
+      inspectedUnitId = clicked.id;
+      inspectedTile = null;
+      selectedUnitId = (isMyTurn && clicked.owner === ctrl) ? clicked.id : null;
+      updateContextButton();
+      return;
+    }
+
+    // 3. Tap empty owned Time Portal -> open Summon Drawer directly
+    if (isMyTurn && state.tiles[r][c].s === 'P' && state.tiles[r][c].owner === ctrl) {
+      selectedUnitId = null; inspectedUnitId = null; inspectedTile = null;
+      updateContextButton();
+      openSummonDrawer(c, r);
+      return;
+    }
+
+    // 4. Tap empty tile or structure -> inspect terrain/structure (or dismiss if tapped twice)
+    selectedUnitId = null;
+    inspectedUnitId = null;
+    if (inspectedTile && inspectedTile.c === c && inspectedTile.r === r) {
+      Game.Audio.play('tap');
+      inspectedTile = null;
+    } else {
+      Game.Audio.play('tap');
+      inspectedTile = { c, r };
+    }
     updateContextButton();
   }
 
@@ -866,12 +1545,14 @@
       const sel = state.units.find(u => u.id === selectedUnitId && u.hp > 0);
       const moveTiles = ctrl >= 0 && state.active === ctrl && sel && sel.owner === ctrl ? Game.getReachableTiles(state, sel) : null;
       const attackTargets = ctrl >= 0 && state.active === ctrl && sel && sel.owner === ctrl ? Game.getAttackTargets(state, sel) : null;
+      const highlightId = selectedUnitId || inspectedUnitId;
       Game.drawBoard(ctx, cssW, cssH, state, getCam(cssW, cssH), (now - startTime) / 1000, {
         showGrid: true, showHp: true, animate: true,
-        selectedId: selectedUnitId, moveTiles, attackTargets, fx
+        selectedId: highlightId, hoverTile: inspectedTile, moveTiles, attackTargets, fx
       });
     } else {
-      ctx.fillStyle = '#121820'; ctx.fillRect(0, 0, cssW, cssH);
+      ctx.fillStyle = '#0b1116';
+      ctx.fillRect(0, 0, cssW, cssH);
     }
   }
   requestAnimationFrame(frame);
