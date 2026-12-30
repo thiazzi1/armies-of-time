@@ -1148,44 +1148,92 @@
         break;
 
       case 'cn_steppe':
-        drawShadow(ctx, 0.34, 0.13); ctx.translate(0, Math.sin(t * 8) * 0.03);
-        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 0.06;
-        ctx.beginPath(); ctx.moveTo(-0.20, -0.30); ctx.lineTo(-0.30, -0.02); ctx.moveTo(0.18, -0.30); ctx.lineTo(0.30, -0.02); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(0, -0.38, 0.28, 0.135, 0, 0, Math.PI * 2); sf(ctx, '#78350f');
-        roundRect(ctx, -0.12, -0.74, 0.22, 0.24, 0.05); sf(ctx, '#0f766e');
-        ctx.beginPath(); ctx.arc(0, -0.84, 0.10, 0, Math.PI * 2); sf(ctx, '#f3cfa8');
-        ctx.beginPath(); ctx.moveTo(-0.14, -0.88); ctx.lineTo(0, -1.04); ctx.lineTo(0.14, -0.88); ctx.closePath(); sf(ctx, '#ca8a04');
+        drawShadow(ctx, 0.38, 0.14); ctx.translate(0, Math.sin(t * 7.5) * 0.025);
+        // Sculpted dappled steppe warhorse
+        ctx.strokeStyle = '#3b1d0a'; ctx.lineWidth = 0.055;
+        ctx.beginPath(); ctx.moveTo(-0.22, -0.28); ctx.lineTo(-0.34, -0.02); ctx.moveTo(-0.10, -0.28); ctx.lineTo(-0.16, -0.03);
+        ctx.moveTo(0.16, -0.28); ctx.lineTo(0.32, -0.05); ctx.moveTo(0.22, -0.32); ctx.lineTo(0.38, -0.14); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-0.34, -0.38); ctx.quadraticCurveTo(-0.46, -0.30, -0.44, -0.16); ctx.lineTo(-0.32, -0.28); ctx.closePath(); sf(ctx, '#451a03', 0.02);
+        ctx.beginPath(); ctx.ellipse(-0.02, -0.38, 0.31, 0.15, -0.06, 0, Math.PI * 2); sf(ctx, vGrad(ctx, -0.54, -0.22, '#b47b48', '#5c3415'), 0.025);
+        ctx.beginPath(); ctx.moveTo(0.18, -0.42); ctx.lineTo(0.34, -0.66); ctx.lineTo(0.42, -0.54); ctx.lineTo(0.26, -0.34); ctx.closePath(); sf(ctx, vGrad(ctx, -0.68, -0.34, '#c48b56', '#6b3e1a'), 0.024);
+        // Crimson & gold saddle blanket + armored rider
+        roundRect(ctx, -0.18, -0.50, 0.30, 0.16, 0.04); sf(ctx, '#991b1b', 0.02);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 0.018; ctx.strokeRect(-0.15, -0.47, 0.24, 0.10);
+        roundRect(ctx, -0.13, -0.78, 0.26, 0.30, 0.06); sf(ctx, vGrad(ctx, -0.78, -0.48, '#0f766e', '#134e4a'), 0.024);
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 0.022; ctx.beginPath(); ctx.moveTo(-0.12, -0.66); ctx.lineTo(0.12, -0.66); ctx.stroke();
+        // Recurve composite bow drawn
+        ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 0.026;
+        ctx.beginPath(); ctx.arc(0.22, -0.68, 0.17, -1.15, 1.15); ctx.stroke();
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 0.012; ctx.beginPath(); ctx.moveTo(0.28, -0.83); ctx.lineTo(0.06, -0.68); ctx.lineTo(0.28, -0.53); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -0.88, 0.105, 0, Math.PI * 2); sf(ctx, '#f3cfa8', 0.02);
+        ctx.beginPath(); ctx.moveTo(-0.14, -0.92); ctx.lineTo(0, -1.10); ctx.lineTo(0.14, -0.92); ctx.closePath(); sf(ctx, vGrad(ctx, -1.10, -0.92, '#facc15', '#92400e'), 0.022);
         break;
 
       case 'cn_bombard':
-        drawShadow(ctx, 0.32, 0.13);
-        // Heavy bronze cannon carriage
-        roundRect(ctx, -0.28, -0.22, 0.56, 0.14, 0.03); sf(ctx, '#78350f');
-        ctx.beginPath(); ctx.arc(-0.12, -0.10, 0.11, 0, Math.PI * 2); sf(ctx, '#451a03');
-        ctx.beginPath(); ctx.arc(0.14, -0.10, 0.11, 0, Math.PI * 2); sf(ctx, '#451a03');
-        ctx.save(); ctx.translate(-0.08, -0.28); ctx.rotate(-0.32);
-        roundRect(ctx, -0.10, -0.09, 0.52, 0.16, 0.05); sf(ctx, hGrad(ctx, -0.1, 0.42, '#eab308', '#92400e'));
+        drawShadow(ctx, 0.38, 0.15);
+        // Heavy dark-oak iron-banded siege carriage & spoked wheels
+        roundRect(ctx, -0.34, -0.26, 0.64, 0.16, 0.035); sf(ctx, vGrad(ctx, -0.26, -0.10, '#78350f', '#3b1806'), 0.025);
+        ctx.fillStyle = '#334155'; ctx.fillRect(-0.26, -0.26, 0.05, 0.16); ctx.fillRect(0.16, -0.26, 0.05, 0.16);
+        [-0.18, 0.16].forEach(wx => {
+          ctx.beginPath(); ctx.arc(wx, -0.12, 0.135, 0, Math.PI * 2); sf(ctx, '#451a03', 0.024);
+          ctx.beginPath(); ctx.arc(wx, -0.12, 0.085, 0, Math.PI * 2); sf(ctx, '#78350f', 0.016);
+          ctx.beginPath(); ctx.arc(wx, -0.12, 0.035, 0, Math.PI * 2); sf(ctx, '#cbd5e1', 0.014);
+        });
+        // Ornate bronze dragon-mouth cannon barrel + glowing fuse
+        ctx.save(); ctx.translate(-0.10, -0.34); ctx.rotate(-0.32);
+        roundRect(ctx, -0.18, -0.11, 0.64, 0.21, 0.06); sf(ctx, vGrad(ctx, -0.11, 0.10, '#fde047', '#854d0e'), 0.025);
+        ctx.fillStyle = '#713f12'; ctx.fillRect(0.02, -0.11, 0.05, 0.21); ctx.fillRect(0.24, -0.11, 0.05, 0.21);
+        ctx.beginPath(); ctx.ellipse(0.46, 0, 0.045, 0.11, 0, 0, Math.PI * 2); sf(ctx, '#1e293b', 0.018);
+        // Glowing ember spark at breech fuse
+        ctx.beginPath(); ctx.arc(-0.20, -0.10, 0.05 + Math.sin(t * 14) * 0.012, 0, Math.PI * 2); ctx.fillStyle = '#fb923c'; ctx.fill();
+        ctx.beginPath(); ctx.arc(-0.20, -0.10, 0.025, 0, Math.PI * 2); ctx.fillStyle = '#fef08a'; ctx.fill();
         ctx.restore();
         break;
 
       case 'cn_j20': {
-        ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.34)'; ctx.scale(0.85, 0.42); ctx.rotate(-0.35);
-        ctx.beginPath(); ctx.moveTo(-0.46, 0); ctx.lineTo(0.46, -0.12); ctx.lineTo(0.46, 0.12); ctx.closePath(); ctx.fill(); ctx.restore();
-        ctx.save(); ctx.translate(0, -0.78 * alt + Math.sin(t * 3.8) * 0.04); ctx.rotate(-0.42);
-        // Delta stealth wings
-        ctx.beginPath(); ctx.moveTo(0.46, 0); ctx.lineTo(-0.36, -0.44); ctx.lineTo(-0.46, 0); ctx.lineTo(-0.36, 0.44); ctx.closePath(); sf(ctx, '#1e293b', 0.026);
-        ctx.beginPath(); ctx.moveTo(0.46, 0); ctx.lineTo(0.12, -0.12); ctx.lineTo(-0.46, 0); ctx.lineTo(0.12, 0.12); ctx.closePath(); sf(ctx, '#475569', 0.02);
-        ctx.beginPath(); ctx.ellipse(0.10, 0, 0.14, 0.05, 0, 0, Math.PI * 2); sf(ctx, '#facc15', 0.018); // Gold stealth canopy
+        ctx.save(); ctx.fillStyle = 'rgba(6,10,18,0.34)'; ctx.scale(0.92, 0.44); ctx.rotate(-0.35);
+        ctx.beginPath(); ctx.moveTo(-0.52, 0); ctx.lineTo(0.52, -0.15); ctx.lineTo(0.52, 0.15); ctx.closePath(); ctx.fill(); ctx.restore();
+        ctx.save(); ctx.translate(0, -0.78 * alt + Math.sin(t * 3.8) * 0.045); ctx.rotate(-0.40);
+        // Glowing twin stealth afterburners
+        const fl = 0.16 + Math.sin(t * 24) * 0.04;
+        ctx.fillStyle = 'rgba(56,189,248,0.75)';
+        ctx.beginPath(); ctx.moveTo(-0.46, -0.09); ctx.lineTo(-0.46 - fl, -0.05); ctx.lineTo(-0.46, -0.01); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-0.46, 0.01); ctx.lineTo(-0.46 - fl, 0.05); ctx.lineTo(-0.46, 0.09); ctx.closePath(); ctx.fill();
+        // Delta stealth wings + forward canards
+        ctx.beginPath(); ctx.moveTo(0.52, 0); ctx.lineTo(0.24, -0.18); ctx.lineTo(0.14, -0.10); ctx.lineTo(-0.34, -0.48); ctx.lineTo(-0.46, -0.22); ctx.lineTo(-0.48, 0); ctx.lineTo(-0.46, 0.22); ctx.lineTo(-0.34, 0.48); ctx.lineTo(0.14, 0.10); ctx.lineTo(0.24, 0.18); ctx.closePath();
+        sf(ctx, vGrad(ctx, -0.45, 0.45, '#475569', '#0f172a'), 0.025);
+        // Sculpted fuselage spine & canted twin tails
+        ctx.beginPath(); ctx.moveTo(0.52, 0); ctx.lineTo(0.14, -0.11); ctx.lineTo(-0.48, -0.08); ctx.lineTo(-0.48, 0.08); ctx.lineTo(0.14, 0.11); ctx.closePath();
+        sf(ctx, vGrad(ctx, -0.11, 0.11, '#94a3b8', '#334155'), 0.02);
+        // Crimson star wing accents + golden stealth cockpit canopy
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.arc(-0.22, -0.26, 0.04, 0, Math.PI * 2); ctx.arc(-0.22, 0.26, 0.04, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0.14, 0, 0.15, 0.055, 0, 0, Math.PI * 2); sf(ctx, vGrad(ctx, -0.05, 0.05, '#fef08a', '#b45309'), 0.018);
         ctx.restore();
         break;
       }
 
       case 'cn_type99':
-        drawShadow(ctx, 0.42, 0.17);
-        ctx.beginPath(); ctx.moveTo(-0.38, -0.08); ctx.lineTo(0.08, 0.10); ctx.lineTo(0.40, -0.06); ctx.lineTo(0.40, -0.22); ctx.lineTo(-0.04, -0.38); ctx.lineTo(-0.38, -0.22); ctx.closePath(); sf(ctx, '#1f2937');
-        ctx.beginPath(); ctx.moveTo(-0.36, -0.20); ctx.lineTo(0.06, -0.04); ctx.lineTo(0.38, -0.18); ctx.lineTo(0.38, -0.32); ctx.lineTo(-0.04, -0.46); ctx.lineTo(-0.36, -0.32); ctx.closePath(); sf(ctx, '#065f46'); // Digital camo jade
-        ctx.beginPath(); ctx.moveTo(-0.22, -0.36); ctx.lineTo(0.02, -0.54); ctx.lineTo(0.24, -0.36); ctx.closePath(); sf(ctx, '#047857');
-        ctx.save(); ctx.translate(0.14, -0.42); ctx.rotate(0.2); roundRect(ctx, 0, -0.032, 0.40, 0.064, 0.015); sf(ctx, '#064e3b', 0.02); ctx.restore();
+        drawShadow(ctx, 0.46, 0.18);
+        // Heavy armored tracks with roadwheels
+        ctx.beginPath(); ctx.moveTo(-0.42, -0.08); ctx.lineTo(0.08, 0.12); ctx.lineTo(0.44, -0.05); ctx.lineTo(0.44, -0.22); ctx.lineTo(-0.04, -0.40); ctx.lineTo(-0.42, -0.22); ctx.closePath();
+        sf(ctx, vGrad(ctx, -0.40, 0.12, '#374151', '#111827'), 0.025);
+        for (let i = 0; i < 5; i++) {
+          const wx = -0.30 + i * 0.11, wy = -0.06 + i * 0.042;
+          ctx.beginPath(); ctx.arc(wx, wy, 0.042, 0, Math.PI * 2); sf(ctx, '#6b7280', 0.014);
+        }
+        // Sloped hull with digital camo reactive armor blocks
+        ctx.beginPath(); ctx.moveTo(-0.39, -0.21); ctx.lineTo(0.08, -0.03); ctx.lineTo(0.42, -0.18); ctx.lineTo(0.40, -0.34); ctx.lineTo(-0.04, -0.49); ctx.lineTo(-0.39, -0.34); ctx.closePath();
+        sf(ctx, vGrad(ctx, -0.49, -0.03, '#4d7c0f', '#14532d'), 0.025);
+        ctx.fillStyle = '#a3e635'; ctx.globalAlpha = 0.28; ctx.fillRect(-0.22, -0.34, 0.16, 0.09); ctx.fillRect(0.06, -0.26, 0.18, 0.08); ctx.globalAlpha = 1;
+        // Wedge composite turret + ERA cheek bricks + long smoothbore barrel
+        ctx.beginPath(); ctx.moveTo(-0.24, -0.38); ctx.lineTo(0.02, -0.58); ctx.lineTo(0.28, -0.42); ctx.lineTo(0.04, -0.28); ctx.closePath();
+        sf(ctx, vGrad(ctx, -0.58, -0.28, '#65a30d', '#166534'), 0.024);
+        ctx.beginPath(); ctx.arc(-0.04, -0.48, 0.055, 0, Math.PI * 2); sf(ctx, '#365314', 0.018);
+        ctx.save(); ctx.translate(0.16, -0.43); ctx.rotate(0.20);
+        roundRect(ctx, 0, -0.036, 0.44, 0.072, 0.018); sf(ctx, vGrad(ctx, -0.04, 0.04, '#84cc16', '#14532d'), 0.02);
+        roundRect(ctx, 0.16, -0.046, 0.10, 0.092, 0.015); sf(ctx, '#365314', 0.016);
+        ctx.restore();
         break;
 
       case 'cn_qilin':
@@ -1228,16 +1276,36 @@
   }
 
   // =========================================================================
-  // PRE-RENDERED 3D MINIATURE SPRITE LOADER (America 15 + 5 Terrain Props)
+  // PRE-RENDERED 3D MINIATURE SPRITE & BIOME TEXTURE LOADER
   // =========================================================================
-  const SPRITE_VER = 6;
+  const SPRITE_VER = 7;
   const SPRITE_IDS = [
+    // America (15/15)
     'us_pilgrim', 'us_general', 'us_sharpshooter', 'us_chrono',
     'us_brave', 'us_volunteer', 'us_medic', 'us_gunslinger',
     'us_mobster', 'us_sunpriest', 'us_roughrider', 'us_frogman',
     'us_supersoldier', 'us_mustang', 'us_flametank',
-    'prop_portal', 'prop_forest', 'prop_mountain', 'prop_village', 'prop_tower'
+    // Russia (15/15)
+    'ru_cossack_scout', 'ru_boyar', 'ru_sniper', 'ru_cosmonaut',
+    'ru_levy', 'ru_shaman', 'ru_varangian', 'ru_streltsy',
+    'ru_flak', 'ru_katyusha', 'ru_hussar', 'ru_blizzard',
+    'ru_t34', 'ru_pt76', 'ru_tsarmech',
+    // China (11/15 pre-rendered + 4 sculpted high-detail)
+    'cn_bannerman', 'cn_general', 'cn_crossbow', 'cn_taikonaut',
+    'cn_shaolin', 'cn_alchemist', 'cn_terracotta', 'cn_mingguard',
+    'cn_qilin', 'cn_bamboo', 'cn_dragon',
+    // Terrain & Biome Props (11)
+    'prop_portal', 'prop_forest', 'prop_mountain', 'prop_village', 'prop_tower',
+    'prop_desert_forest', 'prop_frozen_forest', 'prop_swamp_forest',
+    'prop_desert_mountain', 'prop_desert_village', 'prop_bridge',
+    // Seamless Painterly Ground Textures (5)
+    'tex_temperate', 'tex_desert', 'tex_frozen', 'tex_swamp', 'tex_road'
   ];
+  const WIDE_SPRITES = new Set([
+    'us_flametank', 'us_roughrider', 'us_mustang',
+    'ru_flak', 'ru_katyusha', 'ru_hussar', 'ru_t34', 'ru_pt76',
+    'cn_qilin', 'cn_steppe', 'cn_bombard', 'cn_j20', 'cn_type99'
+  ]);
   const SPRITES = {};
   if (typeof Image !== 'undefined') {
     SPRITE_IDS.forEach(id => {
@@ -1265,7 +1333,7 @@
     if (img) {
       const phase = def.id.length * 1.17;
       const isFly = def.cls === 'Flying';
-      const wideBoost = (def.id === 'us_flametank' || def.id === 'us_roughrider' || def.id === 'us_mustang') ? 1.14 : 1.0;
+      const wideBoost = WIDE_SPRITES.has(def.id) ? 1.14 : 1.0;
       const drawDim = s * 1.48 * wideBoost;
 
       ctx.save();
@@ -1340,63 +1408,261 @@
   // =========================================================================
   // FULL ISOMETRIC BOARD RENDERER (shared by TV and Phone!)
   // =========================================================================
-  function drawTileBase(ctx, c, r, tile, th, cam, t) {
+  function drawBackdrop(ctx, w, h, biome, th, t) {
+    const b = biome || 'temperate';
+    // 1. Rich multi-stop atmospheric sky gradient per biome
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    if (b === 'desert') {
+      sky.addColorStop(0, '#1a121b');
+      sky.addColorStop(0.42, '#3d241c');
+      sky.addColorStop(0.74, '#6b3d22');
+      sky.addColorStop(1, '#22150e');
+    } else if (b === 'frozen') {
+      sky.addColorStop(0, '#09111f');
+      sky.addColorStop(0.45, '#13243b');
+      sky.addColorStop(0.78, '#1e3a52');
+      sky.addColorStop(1, '#0c1622');
+    } else if (b === 'swamp') {
+      sky.addColorStop(0, '#0c1415');
+      sky.addColorStop(0.45, '#152622');
+      sky.addColorStop(0.78, '#1f3328');
+      sky.addColorStop(1, '#0b120e');
+    } else {
+      sky.addColorStop(0, '#0f1821');
+      sky.addColorStop(0.42, '#1b2b28');
+      sky.addColorStop(0.76, '#2b3b2c');
+      sky.addColorStop(1, '#101812');
+    }
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Subtle atmospheric horizon glow (sun haze / twilight moon / swamp mist)
+    const gx = b === 'desert' ? w * 0.72 : w * 0.5;
+    const gy = b === 'frozen' ? h * 0.22 : h * 0.44;
+    const glow = ctx.createRadialGradient(gx, gy, w * 0.04, gx, gy, Math.max(w, h) * 0.65);
+    if (b === 'desert') {
+      glow.addColorStop(0, 'rgba(251,191,36,0.22)');
+      glow.addColorStop(0.45, 'rgba(234,88,12,0.10)');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+    } else if (b === 'frozen') {
+      glow.addColorStop(0, 'rgba(125,211,252,0.18)');
+      glow.addColorStop(0.5, 'rgba(56,189,248,0.06)');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+    } else if (b === 'swamp') {
+      glow.addColorStop(0, 'rgba(132,204,22,0.14)');
+      glow.addColorStop(0.5, 'rgba(16,185,129,0.06)');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+    } else {
+      glow.addColorStop(0, 'rgba(253,224,71,0.12)');
+      glow.addColorStop(0.45, 'rgba(74,222,128,0.06)');
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+    }
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    // 3. Frozen Aurora Borealis ribbons
+    if (b === 'frozen') {
+      ctx.save();
+      for (let k = 0; k < 2; k++) {
+        ctx.beginPath();
+        const baseY = h * (0.14 + k * 0.09);
+        ctx.moveTo(0, baseY);
+        for (let sx = 0; sx <= w; sx += Math.max(24, w / 16)) {
+          const wy = baseY + Math.sin(sx * 0.006 + t * (0.45 + k * 0.2) + k * 2) * (h * 0.045);
+          ctx.lineTo(sx, wy);
+        }
+        ctx.lineTo(w, baseY + h * 0.14);
+        ctx.lineTo(0, baseY + h * 0.14);
+        ctx.closePath();
+        const ag = ctx.createLinearGradient(0, baseY - h * 0.04, 0, baseY + h * 0.14);
+        ag.addColorStop(0, 'rgba(0,0,0,0)');
+        ag.addColorStop(0.4, k === 0 ? 'rgba(52,211,153,0.16)' : 'rgba(168,85,247,0.12)');
+        ag.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = ag;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 4. Distant stylized scenic horizon silhouettes (mountains / mesas / misty hills)
+    ctx.save();
+    ctx.fillStyle = b === 'desert' ? 'rgba(52,24,14,0.34)'
+      : b === 'frozen' ? 'rgba(10,22,38,0.36)'
+      : b === 'swamp' ? 'rgba(8,20,16,0.38)'
+      : 'rgba(14,24,18,0.34)';
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    const segs = 10;
+    for (let i = 0; i <= segs; i++) {
+      const px = (i / segs) * w;
+      const hOff = b === 'desert'
+        ? (i % 3 === 1 ? 0.11 : (i % 3 === 2 ? 0.10 : 0.03))
+        : (0.04 + hash(i, 7, 1) * 0.11);
+      ctx.lineTo(px, h * (0.48 - hOff));
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 5. Drifting ambient biome particles (snowflakes, fireflies, sand dust, sunlit motes)
+    ctx.save();
+    const count = 24;
+    for (let i = 0; i < count; i++) {
+      const sx0 = hash(i, 1, 3), sy0 = hash(i, 2, 5), sp = 0.4 + hash(i, 3, 7) * 0.8;
+      let px, py, rad, col, alpha;
+      if (b === 'frozen') {
+        px = ((sx0 + t * 0.014 * sp + Math.sin(t * 0.8 + i) * 0.012) % 1 + 1) % 1 * w;
+        py = ((sy0 + t * 0.038 * sp) % 1) * h;
+        rad = 1.2 + hash(i, 4, 9) * 1.8;
+        col = '#e0f2fe';
+        alpha = 0.22 + hash(i, 5, 11) * 0.30;
+      } else if (b === 'swamp') {
+        px = ((sx0 + Math.sin(t * 0.35 * sp + i * 1.7) * 0.04) % 1 + 1) % 1 * w;
+        py = ((sy0 + Math.cos(t * 0.28 * sp + i * 2.1) * 0.035) % 1 + 1) % 1 * h;
+        rad = 1.6 + hash(i, 4, 9) * 1.6;
+        col = '#bef264';
+        alpha = 0.18 + 0.36 * (0.5 + 0.5 * Math.sin(t * 2.2 * sp + i * 3));
+      } else if (b === 'desert') {
+        px = ((sx0 + t * 0.032 * sp) % 1) * w;
+        py = ((sy0 + Math.sin(t * 0.6 + i) * 0.015) % 1 + 1) % 1 * h;
+        rad = 1.1 + hash(i, 4, 9) * 1.3;
+        col = '#fde68a';
+        alpha = 0.14 + hash(i, 5, 11) * 0.20;
+      } else {
+        px = ((sx0 + t * 0.009 * sp) % 1) * w;
+        py = ((sy0 - t * 0.011 * sp) % 1 + 1) % 1 * h;
+        rad = 1.2 + hash(i, 4, 9) * 1.4;
+        col = '#fef9c3';
+        alpha = 0.12 + 0.18 * (0.5 + 0.5 * Math.sin(t * 1.4 + i * 2.3));
+      }
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(px, py, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 6. Subtle framing vignette to keep eyes locked on the glowing tabletop island
+    const vg = ctx.createRadialGradient(w / 2, h * 0.48, Math.min(w, h) * 0.18, w / 2, h * 0.48, Math.max(w, h) * 0.72);
+    vg.addColorStop(0, 'rgba(255,255,255,0.03)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.48)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  function drawTileBase(ctx, c, r, tile, th, cam, t, biome) {
     const { x, y } = isoToScreen(c, r, cam);
     const w = cam.tileW, h = cam.tileH;
     const code = tile.t;
 
     if (code === 'W') {
-      const depth = h * 0.16;
-      traceDiamond(ctx, x, y, w + 0.8, h + 0.8);
+      const depth = h * 0.18;
+      traceDiamond(ctx, x, y, w + 0.9, h + 0.9);
       ctx.fillStyle = th.bank; ctx.fill();
       ctx.save();
-      traceDiamond(ctx, x, y + depth * 0.5, w, h); ctx.clip();
+      traceDiamond(ctx, x, y + depth * 0.48, w * 0.98, h * 0.98); ctx.clip();
       const wg = ctx.createLinearGradient(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
-      wg.addColorStop(0, th.waterDeep); wg.addColorStop(0.5, th.waterTop); wg.addColorStop(1, th.waterDeep);
+      wg.addColorStop(0, th.waterDeep); wg.addColorStop(0.48, th.waterTop); wg.addColorStop(1, th.waterDeep);
       ctx.fillStyle = wg; ctx.fillRect(x - w, y - h, w * 2, h * 2);
+      // Soft caustic shimmer band
+      const shOff = Math.sin(t * 1.1 + c * 0.8 + r * 0.5) * w * 0.14;
+      ctx.fillStyle = 'rgba(255,255,255,0.09)';
+      ctx.beginPath(); ctx.ellipse(x + shOff, y + depth * 0.18, w * 0.28, h * 0.11, -0.25, 0, Math.PI * 2); ctx.fill();
+      // Animated water ripples
       ctx.strokeStyle = th.ripple; ctx.lineWidth = Math.max(1, w * 0.015);
       for (let i = 0; i < 3; i++) {
         const ph = (t * 0.55 + hash(c, r, i)) % 1;
-        const rx = x + (hash(c, r, i + 10) - 0.5) * w * 0.55;
-        const ry = y + depth * 0.3 + (hash(c, r, i + 20) - 0.5) * h * 0.45;
-        ctx.globalAlpha = 0.25 + 0.3 * Math.sin(ph * Math.PI);
-        ctx.beginPath(); ctx.moveTo(rx - w * 0.07, ry); ctx.quadraticCurveTo(rx, ry - 2, rx + w * 0.07, ry); ctx.stroke();
+        const rx = x + (hash(c, r, i + 10) - 0.5) * w * 0.52;
+        const ry = y + depth * 0.28 + (hash(c, r, i + 20) - 0.5) * h * 0.42;
+        ctx.globalAlpha = 0.24 + 0.32 * Math.sin(ph * Math.PI);
+        ctx.beginPath(); ctx.moveTo(rx - w * 0.08, ry); ctx.quadraticCurveTo(rx, ry - 2.2, rx + w * 0.08, ry); ctx.stroke();
       }
+      // Subtle top shoreline foam glint
+      ctx.globalAlpha = 0.22;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1, w * 0.014);
+      ctx.beginPath(); ctx.moveTo(x - w * 0.44, y + depth * 0.45); ctx.lineTo(x, y - h * 0.44 + depth * 0.45); ctx.lineTo(x + w * 0.44, y + depth * 0.45); ctx.stroke();
       ctx.globalAlpha = 1; ctx.restore();
       return;
     }
 
-    traceDiamond(ctx, x, y, w + 0.9, h + 0.9);
-    if (code === 'O' || code === 'F') {
-      const g = ctx.createLinearGradient(x - w * 0.3, y - h * 0.4, x + w * 0.3, y + h * 0.4);
-      g.addColorStop(0, code === 'F' ? th.openB : ((c + r) % 2 === 0 ? th.openA : th.openB));
-      g.addColorStop(1, code === 'F' ? th.forestBg : th.openB);
-      ctx.fillStyle = g;
+    const texImg = getSprite('tex_' + (biome || 'temperate'));
+    if (texImg) {
+      ctx.save();
+      traceDiamond(ctx, x, y, w + 0.9, h + 0.9);
+      ctx.clip();
+      const sx = ((c * 53 + r * 29) & 127);
+      const sy = ((c * 31 + r * 67) & 127);
+      ctx.drawImage(texImg, sx, sy, 128, 128, x - w / 2 - 1, y - h / 2 - 1, w + 2, h + 2);
+      // Subtle tactile checker contrast & woodland shade
+      if (code === 'F') {
+        ctx.fillStyle = 'rgba(10,20,10,0.18)';
+        ctx.fillRect(x - w / 2, y - h / 2, w, h);
+      } else if ((c + r) % 2 === 1) {
+        ctx.fillStyle = 'rgba(0,0,0,0.065)';
+        ctx.fillRect(x - w / 2, y - h / 2, w, h);
+      } else {
+        ctx.fillStyle = 'rgba(255,255,255,0.045)';
+        ctx.fillRect(x - w / 2, y - h / 2, w, h);
+      }
+      ctx.restore();
     } else {
-      ctx.fillStyle = code === 'S' ? th.swampTop : th.openA;
+      traceDiamond(ctx, x, y, w + 0.9, h + 0.9);
+      if (code === 'O' || code === 'F') {
+        const g = ctx.createLinearGradient(x - w * 0.3, y - h * 0.4, x + w * 0.3, y + h * 0.4);
+        g.addColorStop(0, code === 'F' ? th.openB : ((c + r) % 2 === 0 ? th.openA : th.openB));
+        g.addColorStop(1, code === 'F' ? th.forestBg : th.openB);
+        ctx.fillStyle = g;
+      } else {
+        ctx.fillStyle = code === 'S' ? th.swampTop : th.openA;
+      }
+      ctx.fill();
     }
-    ctx.fill();
+
+    // Subtle top-left bevel highlight so every tile feels carved & 3D
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.48, y);
+    ctx.lineTo(x, y - h * 0.48);
+    ctx.lineTo(x + w * 0.48, y);
+    ctx.stroke();
 
     if (code === 'S') {
+      // Glossy bog pool with animated faint ripple & mossy reeds
       ctx.fillStyle = th.swampPool;
-      ctx.beginPath(); ctx.ellipse(x, y, w * 0.28, h * 0.24, 0, 0, Math.PI * 2); ctx.fill();
-    } else if (code === 'O' || code === 'F') {
-      for (let i = 0; i < 6; i++) {
-        const u = hash(c, r, i * 2) - 0.5, v = hash(c, r, i * 2 + 1) - 0.5;
-        ctx.fillStyle = i % 3 === 0 ? th.turfHi : th.turfSpeck;
-        ctx.beginPath(); ctx.ellipse(x + (u - v) * (w * 0.4), y + (u + v) * (h * 0.4), w * 0.032, h * 0.028, 0, 0, Math.PI * 2); ctx.fill();
-      }
+      ctx.beginPath(); ctx.ellipse(x, y + h * 0.02, w * 0.31, h * 0.27, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(163,230,53,0.22)';
+      ctx.lineWidth = Math.max(1, w * 0.013);
+      const rp = 0.5 + 0.5 * Math.sin(t * 1.6 + c + r);
+      ctx.beginPath(); ctx.ellipse(x - w * 0.03, y + h * 0.02, w * (0.14 + rp * 0.06), h * (0.11 + rp * 0.05), 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.10)';
+      ctx.beginPath(); ctx.ellipse(x - w * 0.08, y - h * 0.05, w * 0.09, h * 0.05, -0.3, 0, Math.PI * 2); ctx.fill();
     }
 
-    if (code === 'R' || code === 'B') {
-      if (code === 'B') drawTileBase(ctx, c, r, { t: 'W' }, th, cam, t);
-      traceDiamond(ctx, x, y, w * 0.80, h * 0.80); ctx.fillStyle = th.roadEdge; ctx.fill();
-      traceDiamond(ctx, x, y, w * 0.70, h * 0.70); ctx.fillStyle = th.road; ctx.fill();
-      ctx.fillStyle = th.roadHi;
-      for (let i = 0; i < 4; i++) {
-        const px = x + (hash(c, r, i + 40) - 0.5) * w * 0.36;
-        const py = y + (hash(c, r, i + 50) - 0.5) * h * 0.26;
-        ctx.beginPath(); ctx.ellipse(px, py, w * 0.04, h * 0.03, 0, 0, Math.PI * 2); ctx.fill();
+    if (code === 'B') {
+      drawTileBase(ctx, c, r, { t: 'W' }, th, cam, t, biome);
+      const bImg = getSprite('prop_bridge');
+      if (bImg) {
+        const dw = w * 0.96;
+        ctx.drawImage(bImg, x - dw / 2, y - dw * 0.50, dw, dw);
+      } else {
+        traceDiamond(ctx, x, y, w * 0.80, h * 0.80); ctx.fillStyle = th.roadEdge; ctx.fill();
+        traceDiamond(ctx, x, y, w * 0.70, h * 0.70); ctx.fillStyle = th.road; ctx.fill();
+      }
+    } else if (code === 'R') {
+      traceDiamond(ctx, x, y, w * 0.82, h * 0.82); ctx.fillStyle = th.roadEdge; ctx.fill();
+      const roadTex = getSprite('tex_road');
+      if (roadTex) {
+        ctx.save();
+        traceDiamond(ctx, x, y, w * 0.74, h * 0.74);
+        ctx.clip();
+        ctx.drawImage(roadTex, ((c * 37) & 63), ((r * 41) & 63), 128, 128, x - w * 0.38, y - h * 0.38, w * 0.76, h * 0.76);
+        ctx.restore();
+      } else {
+        traceDiamond(ctx, x, y, w * 0.72, h * 0.72); ctx.fillStyle = th.road; ctx.fill();
       }
     }
 
@@ -1407,13 +1673,18 @@
     }
   }
 
-  function drawTerrainProp(ctx, c, r, tile, th, cam, players, t) {
+  function drawTerrainProp(ctx, c, r, tile, th, cam, players, t, biome) {
     const { x, y } = isoToScreen(c, r, cam);
     const w = cam.tileW, h = cam.tileH;
+    const b = biome || 'temperate';
     const ownerColor = tile.owner >= 0 && players[tile.owner] ? (RING_COLORS[players[tile.owner].color] || RING_COLORS.blue).mid : null;
 
     if (tile.t === 'F') {
-      const fImg = getSprite('prop_forest');
+      const forestKey = b === 'desert' ? 'prop_desert_forest'
+        : b === 'frozen' ? 'prop_frozen_forest'
+        : b === 'swamp' ? 'prop_swamp_forest'
+        : 'prop_forest';
+      const fImg = getSprite(forestKey) || getSprite('prop_forest');
       if (fImg) {
         const dw = w * 1.02;
         ctx.fillStyle = 'rgba(6,10,16,0.34)';
@@ -1435,7 +1706,8 @@
         });
       }
     } else if (tile.t === 'M') {
-      const mImg = getSprite('prop_mountain');
+      const mtnKey = b === 'desert' ? 'prop_desert_mountain' : 'prop_mountain';
+      const mImg = getSprite(mtnKey) || getSprite('prop_mountain');
       if (mImg) {
         const dw = w * 1.06;
         ctx.fillStyle = 'rgba(6,10,16,0.34)';
@@ -1452,7 +1724,7 @@
     }
 
     if (tile.s === 'V') {
-      const vImg = getSprite('prop_village');
+      const vImg = getSprite(b === 'desert' ? 'prop_desert_village' : 'prop_village') || getSprite('prop_village');
       if (vImg) {
         const dw = w * 0.96;
         ctx.fillStyle = 'rgba(6,10,16,0.34)';
@@ -1569,30 +1841,63 @@
 
   function drawBoard(ctx, w, h, state, cam, t, ui = {}) {
     const th = THEMES[state.biome] || THEMES.temperate;
-    ctx.fillStyle = th.sky;
-    ctx.fillRect(0, 0, w, h);
+    drawBackdrop(ctx, w, h, state.biome, th, t);
 
-    const vg = ctx.createRadialGradient(w / 2, h * 0.48, w * 0.1, w / 2, h * 0.48, w * 0.72);
-    vg.addColorStop(0, 'rgba(255,255,255,0.05)'); vg.addColorStop(1, 'rgba(0,0,0,0.45)');
-    ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+    // Floating island ambient shadow + stratified diorama cliff slab
+    const tw = cam.tileW, thH = cam.tileH, thick = Math.max(18, thH * 0.64);
+    const lipH = Math.max(4, thick * 0.22);
+    const topP = isoToScreen(0, 0, cam);
+    const rightP = isoToScreen(state.cols - 1, 0, cam);
+    const botP = isoToScreen(state.cols - 1, state.rows - 1, cam);
+    const leftP = isoToScreen(0, state.rows - 1, cam);
 
-    // Diorama slab front edges
-    const tw = cam.tileW, thH = cam.tileH, thick = Math.max(12, thH * 0.45);
+    // Grounded soft shadow beneath the floating diorama slab
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.beginPath();
+    ctx.moveTo(topP.x, topP.y - thH / 2 + thick * 1.45);
+    ctx.lineTo(rightP.x + tw / 2 + 8, rightP.y + thick * 1.45);
+    ctx.lineTo(botP.x, botP.y + thH / 2 + thick * 1.65);
+    ctx.lineTo(leftP.x - tw / 2 - 8, leftP.y + thick * 1.45);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Front-left stratified cliff face
     for (let c = 0; c < state.cols; c++) {
       const p = isoToScreen(c, state.rows - 1, cam);
-      ctx.beginPath(); ctx.moveTo(p.x - tw / 2, p.y); ctx.lineTo(p.x, p.y + thH / 2); ctx.lineTo(p.x, p.y + thH / 2 + thick); ctx.lineTo(p.x - tw / 2, p.y + thick); ctx.closePath();
+      const x0 = p.x - tw / 2, y0 = p.y, x1 = p.x, y1 = p.y + thH / 2;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x1, y1 + thick); ctx.lineTo(x0, y0 + thick); ctx.closePath();
       ctx.fillStyle = th.slabLeft; ctx.fill();
+      // Darker lower bedrock stratum
+      ctx.beginPath(); ctx.moveTo(x0, y0 + thick * 0.56); ctx.lineTo(x1, y1 + thick * 0.56); ctx.lineTo(x1, y1 + thick); ctx.lineTo(x0, y0 + thick); ctx.closePath();
+      ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fill();
+      // Turf/snow/sand overhang lip
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x1, y1 + lipH); ctx.lineTo(x0, y0 + lipH); ctx.closePath();
+      ctx.fillStyle = th.slabLip; ctx.fill();
+      // Subtle vertical stone seam
+      ctx.strokeStyle = 'rgba(0,0,0,0.20)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x0, y0 + lipH); ctx.lineTo(x0, y0 + thick); ctx.stroke();
     }
+    // Front-right shaded cliff face
     for (let r = 0; r < state.rows; r++) {
       const p = isoToScreen(state.cols - 1, r, cam);
-      ctx.beginPath(); ctx.moveTo(p.x, p.y + thH / 2); ctx.lineTo(p.x + tw / 2, p.y); ctx.lineTo(p.x + tw / 2, p.y + thick); ctx.lineTo(p.x, p.y + thH / 2 + thick); ctx.closePath();
+      const x0 = p.x, y0 = p.y + thH / 2, x1 = p.x + tw / 2, y1 = p.y;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x1, y1 + thick); ctx.lineTo(x0, y0 + thick); ctx.closePath();
       ctx.fillStyle = th.slabRight; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x0, y0 + thick * 0.56); ctx.lineTo(x1, y1 + thick * 0.56); ctx.lineTo(x1, y1 + thick); ctx.lineTo(x0, y0 + thick); ctx.closePath();
+      ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x1, y1 + lipH); ctx.lineTo(x0, y0 + lipH); ctx.closePath();
+      ctx.fillStyle = th.slabLip; ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.24)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x1, y1 + lipH); ctx.lineTo(x1, y1 + thick); ctx.stroke();
     }
 
     // 1. Base tiles
     for (let r = 0; r < state.rows; r++) {
       for (let c = 0; c < state.cols; c++) {
-        drawTileBase(ctx, c, r, state.tiles[r][c], th, cam, t);
+        drawTileBase(ctx, c, r, state.tiles[r][c], th, cam, t, state.biome);
         if (ui.showGrid !== false) {
           const p = isoToScreen(c, r, cam);
           traceDiamond(ctx, p.x, p.y, tw, thH);
@@ -1653,7 +1958,7 @@
     const baseUnitSize = tw * 0.56;
     for (const item of list) {
       if (item.kind === 'prop') {
-        drawTerrainProp(ctx, item.c, item.r, item.tile, th, cam, state.players, t);
+        drawTerrainProp(ctx, item.c, item.r, item.tile, th, cam, state.players, t, state.biome);
       } else {
         const u = item.u;
         const p = isoToScreen(u.col, u.row, cam);
